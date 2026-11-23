@@ -1,7 +1,9 @@
-# 🌿 KisanAI — Hyper-Local Crop Disease Diagnosis
+# KisanAI
 
-> AI-powered crop disease detection for Indian farmers.  
-> Multi-modal fusion (leaf photo + symptom text + district context) with per-district LoRA fine-tuning.
+Crop disease diagnosis for Indian farmers. A farmer uploads a leaf photo, describes the symptoms in their own language, and the model predicts the disease and how severe it is. The model also uses the district, season and crop, and each district can get its own small LoRA adapter once enough local data comes in.
+
+## Status
+This is a work in progress. The model, backend and frontend code are all here, but the full flow doesn't run end to end yet and some parts will break midway. The trained base checkpoint (`models/base/best_model.pth`) is not in the repo. I'm still working on it, so treat this as a design plus partial implementation, not a finished app.
 
 ---
 
@@ -18,7 +20,7 @@ District / Season / Crop ──► Embeddings     →   64-dim embedding ─┘
 - Severity grading (Mild / Moderate / Severe)
 
 **Per-district adaptation:**  
-When a district collects 50+ verified submissions, LoRA adapters are auto-trained on local data and injected at inference time — without retraining the full model.
+When a district collects 50+ verified submissions, LoRA adapters are auto-trained on local data and injected at inference time - without retraining the full model.
 
 ---
 
@@ -41,7 +43,7 @@ Kisan-AI/
 │   ├── train.py      Full training pipeline with Focal Loss + AMP
 │   └── finetune.py   Per-district fine-tuning
 ├── models/
-│   ├── base/         best_model.pth (trained checkpoint — git-ignored)
+│   ├── base/         best_model.pth (trained checkpoint - git-ignored)
 │   └── lora_adapters/  Per-district LoRA adapters
 │       └── adapter_config.json
 ├── data/
@@ -65,7 +67,7 @@ cd Kisan-AI
 
 # 2. Backend
 pip install -r backend/requirements.txt
-pip install -r ml/requirements.txt          # heavy — skip for demo mode
+pip install -r ml/requirements.txt          # heavy - skip for demo mode
 cd backend && uvicorn app.main:app --reload --port 8000
 
 # 3. Frontend (new terminal)
@@ -135,16 +137,3 @@ crop_variety_id: int
 | UI    | Next.js 15 · React 19 · Tailwind CSS v4 |
 | Infra | Docker Compose · PostgreSQL · Redis · MinIO |
 
----
-
-## Contributing
-
-1. Fork → feature branch → PR
-2. `python test_inference.py` must pass before pushing
-3. Run `cd frontend && npm run lint` for frontend changes
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE)
