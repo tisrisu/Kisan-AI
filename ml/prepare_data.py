@@ -14,6 +14,8 @@ An image's label comes from the nearest folder above it whose name matches an
 alias for that dataset's crop in ml/datasets.json. Folders in the skip list are
 dropped. Any image that matches neither is reported and the script stops, so a
 renamed folder never silently loses a class. Edit ml/datasets.json and rerun.
+A dataset entry can carry its own "aliases" for folder names that only make
+sense inside that dataset (the IARI set calls healthy leaves "control").
 
 Splits are made per class and by group, so augmented copies of one photo
 always land in the same split. A dataset can set "group_pattern", a regex
@@ -72,7 +74,9 @@ def find_label(path: Path, root: Path, crop: str, aliases: dict, skip: set):
 def scan_dataset(name: str, cfg: dict, config: dict, raw_dir: Path) -> tuple[list, list]:
     root = raw_dir / name
     crop = cfg["crop"]
-    aliases = {normalise(k): v for k, v in config["aliases"][crop].items()}
+    # A dataset may add its own aliases for names too generic to share, e.g. "control".
+    merged = {**config["aliases"][crop], **cfg.get("aliases", {})}
+    aliases = {normalise(k): v for k, v in merged.items()}
     skip = {normalise(s) for s in config["skip"]}
     pattern = re.compile(cfg["group_pattern"]) if cfg.get("group_pattern") else None
 

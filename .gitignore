@@ -50,6 +50,7 @@ backend/kisanai.db
 
 # ── Raw training datasets (downloaded, large) ─────────────────────
 data/raw/
+data/dl/
 data/field/
 data/manifests/
 
