@@ -286,8 +286,8 @@ Goal: the API runs, never fakes a result, and has tests.
 
 Goal: a real trained model, measured on real photos.
 
-- [ ] **Owner**: download the datasets listed under Decisions into `data/raw/` (git-ignored).
-- [ ] **Owner**: start collecting the field test set: real photos, one folder per class, labelled by someone who knows the diseases.
+- [x] **Owner**: download the datasets listed under Decisions into `data/raw/` (git-ignored).
+- [ ] **Owner**: start collecting the field test set: real photos, one folder per class, labelled by someone who knows the diseases. Deferred for now: until it exists, the threshold is picked on the held-out test split, which comes from the same datasets as training and so gives an optimistic number.
 - [x] **Dev**: write `ml/prepare_data.py`. It maps dataset labels to our class ids, makes stratified train/val/test splits, and writes manifest files.
 - [x] **Dev**: simplify the model to image-only with a small backbone. Move the pretrained download out of the request path. Keep the fusion code in a separate module for later.
 - [x] **Dev**: update `ml/train.py` to the new manifests. Make the val set use eval transforms. Save the class list next to the checkpoint.
@@ -305,9 +305,12 @@ python -m ml.evaluate         # test split and field set, writes models/base/eva
 Notes on what was built:
 
 - Dataset folders go in `data/raw/<name>/`, using the names in `ml/datasets.json`. Field photos go in `data/field/<class slug>/`, with slugs from `ml/classes.py`.
-- `prepare_data` stops and lists any folder it cannot map to a class. Add an alias or a skip entry to `ml/datasets.json` and rerun. The IARI wheat set's "control" folder is left unmapped on purpose: the Owner should check whether it means healthy plants.
+- `prepare_data` stops and lists any folder it cannot map to a class. Add an alias or a skip entry to `ml/datasets.json` and rerun. The IARI wheat set's "control" folder is mapped to wheat healthy: the dataset description says control leaves are the healthy plants grown alongside the rust plots, and its "diseased" folder is leaf (brown) rust.
 - The model is EfficientNet-B0 at 224px, image only. The fusion model's training code moved to `ml/fusion_train.py`; `ml/finetune.py` imports from there.
 - The new model has no severity output. The API now returns `severity: null` and the UI hides the meter. Severity can come back once there is labelled data for it.
+- Data actually used: potato comes from three of the Hugging Face parquet shards of the Tanzania set (about 1.3 GB, roughly 9,800 images) instead of the 7.2 GB Zenodo download; same images and licence. The John Innes wheat photos come in one flat folder with the label in the file name, so they were sorted into class folders by name before `prepare_data`. Mendeley files sit behind a browser check and have to be downloaded by hand.
+- After dropping 863 exact duplicates, the split is 8,530 train / 1,840 val / 1,838 test images over the 12 classes. Wheat is the smallest crop (about 1,650 images).
+- Some source photos are up to 6000x4000, so training decodes JPEGs at reduced scale; that cut an epoch from about 400 s to about 190 s on the laptop GPU.
 - `evaluate` reports results for all classes and "within crop" (only the photo's crop's classes allowed), to show what crop masking would gain.
 - [ ] **Dev**: pick the confidence threshold from the eval results, and add crop-based masking in inference.
 - [ ] **Owner**: decide whether field accuracy is good enough to show users.
