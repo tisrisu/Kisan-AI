@@ -3,8 +3,9 @@ Inference for the v1 image classifier (ml/models/classifier.py).
 
 Loads models/base/best_model.pth written by ml/train.py and refuses to start
 without it. The model sees only the photo. The symptom text, district, season
-and crop arguments are accepted so callers do not change, but are not used
-yet. There is no severity output: the result's "severity" is None.
+arguments are accepted so callers do not change, but are not used yet. The
+crop is used: when it is a known crop variety, only that crop's classes can
+be predicted. There is no severity output: the result's "severity" is None.
 """
 
 import io
@@ -20,6 +21,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import torch
 from PIL import Image
 
+from ml.classes import CLASSES
 from ml.data import eval_transforms
 from ml.models.classifier import load_classifier
 
@@ -36,12 +38,20 @@ class InferenceEngine:
         self.model_dir = Path(model_dir)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.disease_names = self._load_disease_names(disease_names_file)
+        self.crop_of_variety = self._load_crops(Path(disease_names_file).with_name("crops.json"))
         self.transform = eval_transforms()
         self._model = None
 
     def _load_disease_names(self, path: str) -> dict:
         with open(path, "r", encoding="utf-8") as f:
             return {d["id"]: d for d in json.load(f)}
+
+    def _load_crops(self, path: Path) -> dict:
+        """Crop variety id -> crop name as used in class slugs, e.g. 12 -> "wheat"."""
+        if not path.exists():
+            return {}
+        with open(path, "r", encoding="utf-8") as f:
+            return {c["id"]: c["category"].lower() for c in json.load(f)}
 
     def load_model(self):
         """Load the checkpoint once. Raises if it is missing or does not match ml/classes.py."""
@@ -70,6 +80,12 @@ class InferenceEngine:
         with torch.no_grad():
             probs = torch.softmax(model(batch), dim=1)[0]
 
+        crop = self.crop_of_variety.get(crop_id)
+        if crop:
+            mask = torch.tensor([slug.split("_")[0] == crop for slug in CLASSES], device=probs.device)
+            probs = probs * mask
+            probs = probs / probs.sum()
+
         k = min(top_k, probs.numel())
         top_probs, top_idx = torch.topk(probs, k)
         predictions = []
@@ -87,7 +103,7 @@ class InferenceEngine:
             "predictions": predictions,
             "primary_diagnosis": predictions[0],
             "severity": None,
-            "model_info": {"type": "image_base", "device": str(self.device), "district_id": district_id},
+            "model_info": {"type": "image_base", "device": str(self.device), "district_id": district_id, "crop": crop},
         }
 
     def predict(self, image_path: str, **kwargs) -> dict:
