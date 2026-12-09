@@ -51,5 +51,8 @@ class ManifestDataset(Dataset):
 
     def __getitem__(self, idx):
         entry = self.entries[idx]
-        image = Image.open(REPO_ROOT / entry["path"]).convert("RGB")
+        image = Image.open(REPO_ROOT / entry["path"])
+        # Some source photos are 6000x4000; decoding JPEGs at reduced scale keeps the GPU fed.
+        image.draft("RGB", (2 * IMAGE_SIZE, 2 * IMAGE_SIZE))
+        image = image.convert("RGB")
         return self.transform(image), torch.tensor(entry["label"], dtype=torch.long)
