@@ -3,7 +3,7 @@
 Crop disease diagnosis for Indian farmers. A farmer uploads a leaf photo, describes the symptoms in their own language, and the model predicts the disease and how severe it is. The model also uses the district, season and crop, and each district can get its own small LoRA adapter once enough local data comes in.
 
 ## Status
-This is a work in progress. The model, backend and frontend code are all here, but the full flow doesn't run end to end yet and some parts will break midway. The trained base checkpoint (`models/base/best_model.pth`) is not in the repo. I'm still working on it, so treat this as a design plus partial implementation, not a finished app.
+This is a work in progress. The model, backend and frontend code are all here, but the full flow doesn't run end to end yet and some parts will break midway. The trained base checkpoint (`models/base/best_model.pth`) is not in the repo. Version 1 covers rice, wheat and potato (12 classes). The work plan, by phase, is in `docs/PLAN.md`.
 
 ---
 
@@ -16,7 +16,7 @@ District / Season / Crop ──► Embeddings     →   64-dim embedding ─┘
 ```
 
 **Two output heads:**
-- Disease classification (38 classes)
+- Disease classification (12 classes: rice, wheat, potato)
 - Severity grading (Mild / Moderate / Severe)
 
 **Per-district adaptation:**  
@@ -77,12 +77,9 @@ cd frontend && npm install && npm run dev   # → http://localhost:3000
 python test_inference.py
 ```
 
-### Docker (full stack)
+### Docker
 
-```bash
-cp .env.example .env          # fill in passwords
-docker-compose up --build     # backend :8000, frontend :3000
-```
+Not working yet. `docker-compose.yml` refers to Dockerfiles that have not been written. See Phase 5 in `docs/PLAN.md`.
 
 ---
 
@@ -98,12 +95,7 @@ python -m ml.train
 
 ### Per-district fine-tuning
 
-```bash
-# Triggered automatically by the backend when a district
-# reaches MIN_SUBMISSIONS_FOR_FINETUNE (default: 50).
-# Manual trigger:
-python -m ml.finetune --district_id 5
-```
+Not wired up. `ml/finetune.py` has no command-line entry point and nothing triggers it yet. It is planned for after the base model is trained (Phase 4 in `docs/PLAN.md`).
 
 ---
 
@@ -115,7 +107,7 @@ Interactive docs at **http://localhost:8000/docs**
 |--------|----------|-------------|
 | `POST` | `/api/v1/diagnose` | Upload leaf photo → get diagnosis |
 | `POST` | `/api/v1/feedback` | Submit farmer feedback on diagnosis |
-| `GET`  | `/api/v1/history`  | Fetch past diagnoses |
+| `GET`  | `/api/v1/history/{farmer_id}`  | Fetch past diagnoses |
 
 **Diagnose request (multipart/form-data):**
 ```
