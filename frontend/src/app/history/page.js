@@ -100,15 +100,17 @@ export default function HistoryPage() {
               <div className="history-info">
                 <h3 style={{ display: "flex", alignItems: "center", gap: "var(--space-sm)", flexWrap: "wrap" }}>
                   {item.disease_name}
-                  <span
-                    className="badge"
-                    style={{
-                      background: `${severityColor(item.severity)}22`,
-                      color: severityColor(item.severity),
-                    }}
-                  >
-                    {item.severity}
-                  </span>
+                  {item.severity && (
+                    <span
+                      className="badge"
+                      style={{
+                        background: `${severityColor(item.severity)}22`,
+                        color: severityColor(item.severity),
+                      }}
+                    >
+                      {item.severity}
+                    </span>
+                  )}
                 </h3>
                 <div className="history-meta">
                   <span>🌾 {item.crop}</span>

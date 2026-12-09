@@ -126,7 +126,7 @@ class Diagnosis(Base):
     disease_name = Column(String(200), nullable=False)
     scientific_name = Column(String(200), nullable=True)
     confidence = Column(Float, nullable=False)
-    severity = Column(String(20), default="moderate")
+    severity = Column(String(20), nullable=True)
     severity_confidence = Column(Float, nullable=True)
     top_predictions = Column(JSON, default=list)  # Top 3 predictions
     model_version = Column(String(50), nullable=True)

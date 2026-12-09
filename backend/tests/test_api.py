@@ -50,6 +50,14 @@ def test_healthy_leaf_gets_no_treatment(client, use_engine, leaf_jpeg):
     assert body["precautions"] == []
 
 
+def test_model_without_severity(client, use_engine, leaf_jpeg):
+    use_engine(StubEngine(0, "Rice Blast", severity=None))
+    body = post_diagnose(client, leaf_jpeg).json()
+    assert body["severity"] is None
+    again = client.get(f"{API}/diagnoses/{body['diagnosis_id']}").json()
+    assert again["severity"] is None
+
+
 def test_unknown_diagnosis_is_404(client, use_engine):
     use_engine(None)
     assert client.get(f"{API}/diagnoses/999999").status_code == 404

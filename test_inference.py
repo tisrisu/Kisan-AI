@@ -4,14 +4,9 @@ KisanAI — Quick inference smoke-test.
 Run from the project root:
     python test_inference.py
 
-Expects:
-    models/base/best_model.pth   (or runs in demo / random-weight mode)
-    data/knowledge_base/diseases.json
-
-The engine uses all three modalities:
-  • image_bytes   — leaf photo (green dummy image here)
-  • symptom_text  — vernacular description (Hindi example)
-  • district_id, season_id, crop_id — contextual metadata
+Expects models/base/best_model.pth from python -m ml.train, and
+data/knowledge_base/diseases.json. The v1 model uses only the photo; the
+symptom text and context are passed so the call matches the backend's.
 """
 
 import sys
@@ -57,5 +52,4 @@ print("\nModel type :", result["model_info"]["type"])
 print("Device     :", result["model_info"]["device"])
 print("Top disease:", result["primary_diagnosis"]["disease_name"],
       f"({result['primary_diagnosis']['confidence']}%)")
-print("Severity   :", result["severity"]["level"],
-      f"({result['severity']['confidence']}%)")
+print("Severity   :", result["severity"])

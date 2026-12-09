@@ -54,7 +54,7 @@ export default function ResultsPage() {
   }
 
   const severity = result.severity;
-  const severityClass = severity.level.toLowerCase();
+  const severityClass = severity?.level.toLowerCase();
   const severityPercent =
     severityClass === "mild" ? 33 :
     severityClass === "moderate" ? 66 : 100;
@@ -105,7 +105,8 @@ export default function ResultsPage() {
             <div className="result-confidence">{result.confidence}%</div>
           </div>
 
-          {/* Severity Meter */}
+          {/* Severity Meter (not every model reports severity) */}
+          {severity && (
           <div className="severity-meter">
             <div className="severity-label">{t("severity")}</div>
             <div className="severity-bar">
@@ -118,6 +119,7 @@ export default function ResultsPage() {
               {"■".repeat(Math.round(severityPercent / 10))}{"□".repeat(10 - Math.round(severityPercent / 10))} {severity.level.toUpperCase()}
             </div>
           </div>
+          )}
 
           {/* Top 3 Predictions */}
           <div style={{ marginTop: "var(--space-lg)", paddingTop: "var(--space-md)", borderTop: "1px solid var(--border-primary)" }}>

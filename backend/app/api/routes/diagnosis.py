@@ -9,6 +9,7 @@ import io
 import logging
 import os
 import uuid
+from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
@@ -44,7 +45,7 @@ def _check_image(image_bytes: bytes) -> str:
     return IMAGE_EXTENSIONS[fmt]
 
 
-def _build_response(submission: Submission, diagnosis: Diagnosis, severity: dict,
+def _build_response(submission: Submission, diagnosis: Diagnosis, severity: Optional[dict],
                     ml: MLService) -> DiagnoseResponse:
     disease_id = diagnosis.disease_id
     disease_info = ml.get_disease(disease_id)
@@ -54,7 +55,7 @@ def _build_response(submission: Submission, diagnosis: Diagnosis, severity: dict
         disease_name=diagnosis.disease_name,
         scientific_name=diagnosis.scientific_name or "",
         confidence=diagnosis.confidence,
-        severity=SeverityInfo(**severity),
+        severity=SeverityInfo(**severity) if severity else None,
         predictions=[PredictionItem(**p) for p in diagnosis.top_predictions or []],
         medications=[
             MedicationItem(
@@ -139,8 +140,8 @@ async def diagnose(
             disease_name=primary["disease_name"],
             scientific_name=primary.get("scientific_name", ""),
             confidence=primary["confidence"],
-            severity=severity["level"].lower(),
-            severity_confidence=severity["confidence"],
+            severity=severity["level"].lower() if severity else None,
+            severity_confidence=severity["confidence"] if severity else None,
             top_predictions=result["predictions"],
             model_type=result["model_info"]["type"],
         )
@@ -172,11 +173,13 @@ async def get_diagnosis(
     diagnosis, submission = row
 
     # Only the level and its confidence are stored, not the full distribution.
-    level = diagnosis.severity.capitalize()
-    severity = {
-        "level": level,
-        "level_id": ["Mild", "Moderate", "Severe"].index(level),
-        "confidence": diagnosis.severity_confidence or 0.0,
-        "distribution": {},
-    }
+    severity = None
+    if diagnosis.severity:
+        level = diagnosis.severity.capitalize()
+        severity = {
+            "level": level,
+            "level_id": ["Mild", "Moderate", "Severe"].index(level),
+            "confidence": diagnosis.severity_confidence or 0.0,
+            "distribution": {},
+        }
     return _build_response(submission, diagnosis, severity, ml)

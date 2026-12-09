@@ -25,9 +25,13 @@ from app.services.ml_service import MLService, get_ml_service  # noqa: E402
 class StubEngine:
     """Stands in for ml.inference.InferenceEngine and always predicts one disease."""
 
-    def __init__(self, disease_id: int, name: str):
+    MODERATE = {"level": "Moderate", "level_id": 1, "confidence": 70.0,
+                "distribution": {"Mild": 20.0, "Moderate": 70.0, "Severe": 10.0}}
+
+    def __init__(self, disease_id: int, name: str, severity=MODERATE):
         self.disease_id = disease_id
         self.name = name
+        self.severity = severity
 
     def predict_from_bytes(self, image_bytes, symptom_text, district_id, season_id, crop_id, top_k):
         pred = {"rank": 1, "disease_id": self.disease_id, "disease_name": self.name,
@@ -35,8 +39,7 @@ class StubEngine:
         return {
             "predictions": [pred],
             "primary_diagnosis": pred,
-            "severity": {"level": "Moderate", "level_id": 1, "confidence": 70.0,
-                         "distribution": {"Mild": 20.0, "Moderate": 70.0, "Severe": 10.0}},
+            "severity": self.severity,
             "model_info": {"type": "fusion_base", "device": "cpu", "district_id": district_id},
         }
 

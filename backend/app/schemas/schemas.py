@@ -63,7 +63,7 @@ class DiagnoseResponse(BaseModel):
     disease_name: str
     scientific_name: str
     confidence: float
-    severity: SeverityInfo
+    severity: Optional[SeverityInfo] = None  # the v1 model has no severity output
 
     # Top predictions
     predictions: List[PredictionItem]
