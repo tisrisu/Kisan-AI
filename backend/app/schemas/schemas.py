@@ -167,6 +167,5 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     database: str
-    redis: str
     ml_model: str
     timestamp: datetime

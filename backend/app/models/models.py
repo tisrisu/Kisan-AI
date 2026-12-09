@@ -12,6 +12,11 @@ from app.db.database import Base
 import enum
 
 
+def utcnow():
+    """Current UTC time as a naive datetime, the form the DB columns store."""
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+
+
 class SeasonEnum(str, enum.Enum):
     KHARIF = "kharif"
     RABI = "rabi"
@@ -43,8 +48,8 @@ class Farmer(Base):
     name = Column(String(100), nullable=True)
     district_id = Column(Integer, ForeignKey("districts.id"), nullable=True)
     language_pref = Column(String(10), default="en")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
 
     submissions = relationship("Submission", back_populates="farmer")
     district = relationship("District", back_populates="farmers")
@@ -100,7 +105,7 @@ class Submission(Base):
     district_id = Column(Integer, ForeignKey("districts.id"), nullable=True)
     season = Column(String(20), default="kharif")
     symptom_text = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     farmer = relationship("Farmer", back_populates="submissions")
     crop_variety = relationship("CropVariety", back_populates="submissions")
@@ -126,7 +131,7 @@ class Diagnosis(Base):
     top_predictions = Column(JSON, default=list)  # Top 3 predictions
     model_version = Column(String(50), nullable=True)
     model_type = Column(String(50), default="base")  # base or district_specific
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     submission = relationship("Submission", back_populates="diagnosis")
     disease = relationship("Disease")
@@ -183,7 +188,7 @@ class Feedback(Base):
     corrected_disease_id = Column(Integer, ForeignKey("diseases.id"), nullable=True)
     corrected_severity = Column(String(20), nullable=True)
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     diagnosis = relationship("Diagnosis", back_populates="feedback")
     corrected_disease = relationship("Disease")

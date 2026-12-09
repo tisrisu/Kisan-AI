@@ -2,10 +2,8 @@
 KisanAI — History & Reference Data API Routes
 """
 
-import json
 import logging
-from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,6 +19,7 @@ from app.schemas.schemas import (
     DiseaseDetailResponse, MedicationItem, HealthResponse
 )
 from app.config import settings
+from app.services.ml_service import MLService, get_ml_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -47,47 +46,24 @@ async def get_history(
     total_result = await db.execute(count_q)
     total = total_result.scalar() or 0
 
-    # Get submissions with joins
+    # One query: each submission with its diagnosis, crop, district and feedback flag
+    has_feedback = (
+        select(Feedback.id).where(Feedback.diagnosis_id == Diagnosis.id).exists()
+    )
     query = (
-        select(Submission)
+        select(Submission, Diagnosis, CropVariety.name, District.name, has_feedback)
+        .outerjoin(Diagnosis, Diagnosis.submission_id == Submission.id)
+        .outerjoin(CropVariety, CropVariety.id == Submission.crop_variety_id)
+        .outerjoin(District, District.id == Submission.district_id)
         .where(Submission.farmer_id == farmer_id)
         .order_by(desc(Submission.created_at))
         .offset(offset)
         .limit(per_page)
     )
-    result = await db.execute(query)
-    submissions = result.scalars().all()
+    rows = (await db.execute(query)).all()
 
     items = []
-    for sub in submissions:
-        # Get diagnosis for this submission
-        diag_q = select(Diagnosis).where(Diagnosis.submission_id == sub.id)
-        diag_result = await db.execute(diag_q)
-        diag = diag_result.scalar_one_or_none()
-
-        # Check feedback
-        feedback_given = False
-        if diag:
-            fb_q = select(Feedback).where(Feedback.diagnosis_id == diag.id)
-            fb_result = await db.execute(fb_q)
-            feedback_given = fb_result.scalar_one_or_none() is not None
-
-        # Get crop name
-        crop_name = None
-        if sub.crop_variety_id:
-            crop_q = select(CropVariety).where(CropVariety.id == sub.crop_variety_id)
-            crop_result = await db.execute(crop_q)
-            crop = crop_result.scalar_one_or_none()
-            crop_name = crop.name if crop else None
-
-        # Get district name
-        district_name = None
-        if sub.district_id:
-            dist_q = select(District).where(District.id == sub.district_id)
-            dist_result = await db.execute(dist_q)
-            dist = dist_result.scalar_one_or_none()
-            district_name = dist.name if dist else None
-
+    for sub, diag, crop_name, district_name, feedback_given in rows:
         items.append(HistoryItem(
             submission_id=sub.id,
             diagnosis_id=diag.id if diag else None,
@@ -98,7 +74,7 @@ async def get_history(
             crop_name=crop_name,
             district_name=district_name,
             season=sub.season if sub.season else None,
-            feedback_given=feedback_given,
+            feedback_given=bool(feedback_given),
             created_at=sub.created_at,
         ))
 
@@ -204,7 +180,8 @@ async def get_disease_detail(disease_id: int, db: AsyncSession = Depends(get_db)
 # ────────────────────────────────────────────
 
 @router.get("/health", response_model=HealthResponse)
-async def health_check(db: AsyncSession = Depends(get_db)):
+async def health_check(db: AsyncSession = Depends(get_db),
+                       ml: MLService = Depends(get_ml_service)):
     """System health check."""
     # Check database
     db_status = "healthy"
@@ -213,26 +190,12 @@ async def health_check(db: AsyncSession = Depends(get_db)):
     except Exception:
         db_status = "unhealthy"
 
-    # Check Redis
-    redis_status = "healthy"
-    try:
-        import redis
-        r = redis.from_url(settings.REDIS_URL)
-        r.ping()
-    except Exception:
-        redis_status = "unavailable"
-
-    # Check ML model
-    ml_status = "loaded"
-    model_path = Path(settings.MODEL_DIR) / "base" / "best_model.pth"
-    if not model_path.exists():
-        ml_status = "no_model_loaded (demo mode)"
+    ml_status = "loaded" if ml.is_ready() else "not_loaded"
 
     return HealthResponse(
-        status="healthy" if db_status == "healthy" else "degraded",
+        status="healthy" if db_status == "healthy" and ml.is_ready() else "degraded",
         version=settings.APP_VERSION,
         database=db_status,
-        redis=redis_status,
         ml_model=ml_status,
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(timezone.utc),
     )
