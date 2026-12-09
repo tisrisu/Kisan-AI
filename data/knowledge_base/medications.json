@@ -1,22 +1,325 @@
 [
-  {"id": 1, "disease_id": 0, "name": "Tricyclazole 75% WP", "dosage": "0.6g per liter of water", "application": "Foliar spray", "frequency": "2-3 sprays at 10-day intervals", "translations": {"hi": "ट्राइसाइक्लाज़ोल 75% WP", "te": "ట్రైసైక్లాజోల్ 75% WP", "ta": "டிரைசைக்ளாசோல் 75% WP"}},
-  {"id": 2, "disease_id": 0, "name": "Isoprothiolane 40% EC", "dosage": "1.5ml per liter of water", "application": "Foliar spray", "frequency": "Apply at first appearance of symptoms", "translations": {"hi": "आइसोप्रोथायोलेन 40% EC", "te": "ఐసోప్రోథియోలేన్ 40% EC", "ta": "ஐசோப்ரோத்தியோலேன் 40% EC"}},
-  {"id": 3, "disease_id": 0, "name": "Carbendazim 50% WP", "dosage": "1g per liter of water", "application": "Foliar spray or seed treatment", "frequency": "2 sprays at 15-day intervals", "translations": {"hi": "कार्बेन्डाजिम 50% WP", "te": "కార్బెండజిమ్ 50% WP", "ta": "கார்பெண்டாசிம் 50% WP"}},
-  {"id": 4, "disease_id": 1, "name": "Streptomycin Sulphate", "dosage": "0.5g per liter + Copper Oxychloride 2.5g/L", "application": "Foliar spray", "frequency": "2-3 sprays at 7-day intervals", "translations": {"hi": "स्ट्रेप्टोमाइसिन सल्फेट", "te": "స్ట్రెప్టోమైసిన్ సల్ఫేట్", "ta": "ஸ்ட்ரெப்டோமைசின் சல்ஃபேட்"}},
-  {"id": 5, "disease_id": 2, "name": "Mancozeb 75% WP", "dosage": "2.5g per liter of water", "application": "Foliar spray", "frequency": "3 sprays at 10-15 day intervals", "translations": {"hi": "मैन्कोज़ेब 75% WP", "te": "మాంకోజెబ్ 75% WP", "ta": "மான்கோசெப் 75% WP"}},
-  {"id": 6, "disease_id": 3, "name": "Validamycin 3% L", "dosage": "2ml per liter of water", "application": "Spray on lower parts of the plant", "frequency": "2-3 sprays", "translations": {"hi": "वैलिडामाइसिन 3% L", "te": "వాలిడమైసిన్ 3% L", "ta": "வாலிடாமைசின் 3% L"}},
-  {"id": 7, "disease_id": 3, "name": "Hexaconazole 5% EC", "dosage": "2ml per liter of water", "application": "Foliar spray", "frequency": "2 sprays at 15-day intervals", "translations": {"hi": "हेक्साकोनाज़ोल 5% EC", "te": "హెక్సాకోనజోల్ 5% EC", "ta": "ஹெக்ஸாகோனசோல் 5% EC"}},
-  {"id": 8, "disease_id": 5, "name": "Mancozeb 75% WP", "dosage": "2.5g per liter of water", "application": "Preventive foliar spray", "frequency": "Start before disease onset, repeat every 7-10 days", "translations": {"hi": "मैन्कोज़ेब 75% WP", "te": "మాంకోజెబ్ 75% WP", "ta": "மான்கோசெப் 75% WP"}},
-  {"id": 9, "disease_id": 5, "name": "Metalaxyl + Mancozeb", "dosage": "2.5g per liter of water", "application": "Foliar spray", "frequency": "3-4 sprays at 7-day intervals", "translations": {"hi": "मेटालैक्सिल + मैन्कोज़ेब", "te": "మెటలాక్సిల్ + మాంకోజెబ్", "ta": "மெட்டாலாக்சில் + மான்கோசெப்"}},
-  {"id": 10, "disease_id": 6, "name": "Chlorothalonil 75% WP", "dosage": "2g per liter of water", "application": "Foliar spray", "frequency": "3 sprays at 10-day intervals", "translations": {"hi": "क्लोरोथैलोनिल 75% WP", "te": "క్లోరోథలోనిల్ 75% WP", "ta": "குளோரோதலோனில் 75% WP"}},
-  {"id": 11, "disease_id": 7, "name": "Imidacloprid 17.8% SL", "dosage": "0.3ml per liter of water", "application": "Foliar spray (targets whitefly vector)", "frequency": "2 sprays at 10-day intervals", "translations": {"hi": "इमिडाक्लोप्रिड 17.8% SL", "te": "ఇమిడాక్లోప్రిడ్ 17.8% SL", "ta": "இமிடாக்ளோப்ரிட் 17.8% SL"}},
-  {"id": 12, "disease_id": 10, "name": "Dinocap 48% EC", "dosage": "1ml per liter of water", "application": "Foliar spray", "frequency": "2-3 sprays at 10-15 day intervals", "translations": {"hi": "डाइनोकैप 48% EC", "te": "డైనోక్యాప్ 48% EC", "ta": "டைனோகாப் 48% EC"}},
-  {"id": 13, "disease_id": 10, "name": "Wettable Sulphur 80% WP", "dosage": "3g per liter of water", "application": "Foliar spray", "frequency": "Avoid in temperatures above 35°C", "translations": {"hi": "गीला गंधक 80% WP", "te": "తడి గంధకం 80% WP", "ta": "நனைக்கக்கூடிய கந்தகம் 80% WP"}},
-  {"id": 14, "disease_id": 11, "name": "Carbendazim 50% WP", "dosage": "1g per liter of water", "application": "Foliar spray + fruit dip", "frequency": "3-4 sprays starting at flowering", "translations": {"hi": "कार्बेन्डाजिम 50% WP", "te": "కార్బెండజిమ్ 50% WP", "ta": "கார்பெண்டாசிம் 50% WP"}},
-  {"id": 15, "disease_id": 13, "name": "Thiamethoxam 25% WG", "dosage": "0.5g per liter of water", "application": "Foliar spray (targets whitefly vector)", "frequency": "2-3 sprays", "translations": {"hi": "थायमेथोक्सम 25% WG", "te": "థయామెథాక్సామ్ 25% WG", "ta": "தியாமெதோக்சாம் 25% WG"}},
-  {"id": 16, "disease_id": 16, "name": "Propiconazole 25% EC", "dosage": "1ml per liter of water", "application": "Foliar spray", "frequency": "2 sprays at 15-day intervals", "translations": {"hi": "प्रोपीकोनाज़ोल 25% EC", "te": "ప్రొపికోనజోల్ 25% EC", "ta": "புரோபிகோனசோல் 25% EC"}},
-  {"id": 17, "disease_id": 17, "name": "Mancozeb 75% WP", "dosage": "2.5g per liter of water", "application": "Foliar spray", "frequency": "2-3 sprays at first sign of pustules", "translations": {"hi": "मैन्कोज़ेब 75% WP", "te": "మాంకోజెబ్ 75% WP", "ta": "மான்கோசெப் 75% WP"}},
-  {"id": 18, "disease_id": 20, "name": "Propiconazole 25% EC", "dosage": "1ml per liter of water", "application": "Foliar spray", "frequency": "2 sprays at 10-15 day intervals", "translations": {"hi": "प्रोपीकोनाज़ोल 25% EC", "te": "ప్రొపికోనజోల్ 25% EC", "ta": "புரோபிகோனசோல் 25% EC"}},
-  {"id": 19, "disease_id": 26, "name": "Carbendazim 50% WP", "dosage": "1g per liter of water (soil drench)", "application": "Soil drench around plant base", "frequency": "At first sign of wilting", "translations": {"hi": "कार्बेन्डाजिम 50% WP", "te": "కార్బెండజిమ్ 50% WP", "ta": "கார்பெண்டாசிம் 50% WP"}},
-  {"id": 20, "disease_id": 26, "name": "Trichoderma viride", "dosage": "5g per liter (bio-control)", "application": "Seed treatment + soil application", "frequency": "Apply before planting", "translations": {"hi": "ट्राइकोडर्मा विरिडी", "te": "ట్రైకోడెర్మా విరిడి", "ta": "டிரைக்கோடெர்மா விரிடி"}}
+  {
+    "id": 1,
+    "disease_id": 0,
+    "name": "Tricyclazole 75% WP",
+    "dosage": "300-400 g/ha",
+    "application": "Foliar spray",
+    "frequency": "Nursery, vegetative, panicle initiation to booting, and flowering stages",
+    "translations": {
+      "hi": "ट्राइसाइक्लाज़ोल 75% WP",
+      "te": "ట్రైసైక్లాజోల్ 75% WP",
+      "ta": "டிரைசைக்ளாசோல் 75% WP"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 2,
+    "disease_id": 0,
+    "name": "Isoprothiolane 40% EC",
+    "dosage": "750 ml/ha",
+    "application": "Foliar spray",
+    "frequency": "Nursery, vegetative, panicle initiation to booting, and flowering stages",
+    "translations": {
+      "hi": "आइसोप्रोथायोलेन 40% EC",
+      "te": "ఐసోప్రోథియోలేన్ 40% EC",
+      "ta": "ஐசோப்ரோத்தியோலேன் 40% EC"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 3,
+    "disease_id": 0,
+    "name": "Carbendazim 50% WP",
+    "dosage": "250-500 g/ha",
+    "application": "Foliar spray",
+    "frequency": "Nursery, vegetative, and panicle initiation to booting stages",
+    "translations": {
+      "hi": "कार्बेन्डाजिम 50% WP",
+      "te": "కార్బెండజిమ్ 50% WP",
+      "ta": "கார்பெண்டாசிம் 50% WP"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": "Not listed for the flowering stage in the source.",
+    "verified": false
+  },
+  {
+    "id": 4,
+    "disease_id": 2,
+    "name": "Mancozeb",
+    "dosage": "500 g per spray in the main field (nursery: 80 g per 20 cent)",
+    "application": "Foliar spray",
+    "frequency": "Spray when disease grade reaches 3; repeat after 15 days if needed",
+    "translations": {
+      "hi": "मैन्कोज़ेब",
+      "te": "మాంకోజెబ్",
+      "ta": "மான்கோசெப்"
+    },
+    "source": "TNAU Agritech Portal, rice brown spot management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_2.html",
+    "source_pdf_page": null,
+    "review_note": "Source gives no formulation and no area for the 500 g main-field dose. Confirm formulation and per-acre or per-ha rate.",
+    "verified": false
+  },
+  {
+    "id": 5,
+    "disease_id": 3,
+    "name": "Validamycin 3% L",
+    "dosage": "2000 ml/ha",
+    "application": "Spray at the base of the plant",
+    "frequency": "Vegetative to flowering stages",
+    "translations": {
+      "hi": "वैलिडामाइसिन 3% L",
+      "te": "వాలిడమైసిన్ 3% L",
+      "ta": "வாலிடாமைசின் 3% L"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": "Source prints this dose three ways: 2000 g/ha, 2000 ml/ha and 200 g/ha. Confirm the correct rate.",
+    "verified": false
+  },
+  {
+    "id": 6,
+    "disease_id": 3,
+    "name": "Hexaconazole 5% EC",
+    "dosage": "1000 ml/ha",
+    "application": "Foliar spray",
+    "frequency": "Vegetative to flowering stages",
+    "translations": {
+      "hi": "हेक्साकोनाज़ोल 5% EC",
+      "te": "హెక్సాకోనజోల్ 5% EC",
+      "ta": "ஹெக்ஸாகோனசோல் 5% EC"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 7,
+    "disease_id": 3,
+    "name": "Propiconazole 25% EC",
+    "dosage": "750 ml/ha",
+    "application": "Foliar spray",
+    "frequency": "Vegetative to flowering stages",
+    "translations": {
+      "hi": "प्रोपीकोनाज़ोल 25% EC",
+      "te": "ప్రొపికోనజోల్ 25% EC",
+      "ta": "புரோபிகோனசோல் 25% EC"
+    },
+    "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
+    "source_pdf_page": 27,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 8,
+    "disease_id": 4,
+    "name": "Thiamethoxam 25% WDG",
+    "dosage": "100 g/ha",
+    "application": "Foliar spray against the green leafhopper vector; also spray vegetation on bunds",
+    "frequency": "Two sprays, at 15 and 30 days after transplanting",
+    "translations": {
+      "hi": "थायमेथोक्साम 25% WDG",
+      "te": "థయామెథాక్సామ్ 25% WDG",
+      "ta": "தயாமெதாக்சாம் 25% WDG"
+    },
+    "source": "TNAU Agritech Portal, rice tungro management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_4.html",
+    "source_pdf_page": null,
+    "review_note": "Controls the vector only. Infected plants do not recover.",
+    "verified": false
+  },
+  {
+    "id": 9,
+    "disease_id": 4,
+    "name": "Imidacloprid 17.8% SL",
+    "dosage": "100 ml/ha",
+    "application": "Foliar spray against the green leafhopper vector; also spray vegetation on bunds",
+    "frequency": "Two sprays, at 15 and 30 days after transplanting",
+    "translations": {
+      "hi": "इमिडाक्लोप्रिड 17.8% SL",
+      "te": "ఇమిడాక్లోప్రిడ్ 17.8% SL",
+      "ta": "இமிடாகுளோப்ரிட் 17.8% SL"
+    },
+    "source": "TNAU Agritech Portal, rice tungro management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_4.html",
+    "source_pdf_page": null,
+    "review_note": "Controls the vector only. Infected plants do not recover.",
+    "verified": false
+  },
+  {
+    "id": 10,
+    "disease_id": 6,
+    "name": "Propiconazole 25% EC",
+    "dosage": "200 ml in 200 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "प्रोपीकोनाज़ोल 25% EC",
+      "te": "ప్రొపికోనజోల్ 25% EC",
+      "ta": "புரோபிகோனசோல் 25% EC"
+    },
+    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 11,
+    "disease_id": 6,
+    "name": "Tebuconazole 25% EC",
+    "dosage": "200 ml in 200 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "टेबुकोनाज़ोल 25% EC",
+      "te": "టెబుకోనజోల్ 25% EC",
+      "ta": "டெபுகோனசோல் 25% EC"
+    },
+    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 12,
+    "disease_id": 7,
+    "name": "Propiconazole 25% EC",
+    "dosage": "200 ml in 200 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "प्रोपीकोनाज़ोल 25% EC",
+      "te": "ప్రొపికోనజోల్ 25% EC",
+      "ta": "புரோபிகோனசோல் 25% EC"
+    },
+    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 13,
+    "disease_id": 7,
+    "name": "Tebuconazole 25% EC",
+    "dosage": "200 ml in 200 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "टेबुकोनाज़ोल 25% EC",
+      "te": "టెబుకోనజోల్ 25% EC",
+      "ta": "டெபுகோனசோல் 25% EC"
+    },
+    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 14,
+    "disease_id": 9,
+    "name": "Mancozeb 75% WP",
+    "dosage": "600-800 g in 300 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "मैन्कोज़ेब 75% WP",
+      "te": "మాంకోజెబ్ 75% WP",
+      "ta": "மான்கோசெப் 75% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 15,
+    "disease_id": 9,
+    "name": "Chlorothalonil 75% WP",
+    "dosage": "350-500 g in 240-320 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Second spray after 14 days",
+    "translations": {
+      "hi": "क्लोरोथैलोनिल 75% WP",
+      "te": "క్లోరోథలోనిల్ 75% WP",
+      "ta": "குளோரோதலோனில் 75% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 29,
+    "review_note": null,
+    "verified": false
+  },
+  {
+    "id": 16,
+    "disease_id": 10,
+    "name": "Mancozeb 75% WP",
+    "dosage": "600-800 g in 300 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Not stated in source",
+    "translations": {
+      "hi": "मैन्कोज़ेब 75% WP",
+      "te": "మాంకోజెబ్ 75% WP",
+      "ta": "மான்கோசெப் 75% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 30,
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "verified": false
+  },
+  {
+    "id": 17,
+    "disease_id": 10,
+    "name": "Cymoxanil 8% + Mancozeb 64% WP",
+    "dosage": "600-800 g in 200-300 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Second spray after 10 days",
+    "translations": {
+      "hi": "साइमोक्सानिल 8% + मैन्कोज़ेब 64% WP",
+      "te": "సైమోక్సానిల్ 8% + మాంకోజెబ్ 64% WP",
+      "ta": "சைமோக்சானில் 8% + மான்கோசெப் 64% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 30,
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "verified": false
+  },
+  {
+    "id": 18,
+    "disease_id": 10,
+    "name": "Metalaxyl-M 4% + Mancozeb 64% WP",
+    "dosage": "1 kg in 200-400 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Second spray after 24 days",
+    "translations": {
+      "hi": "मेटालैक्सिल-M 4% + मैन्कोज़ेब 64% WP",
+      "te": "మెటలాక్సిల్-M 4% + మాంకోజెబ్ 64% WP",
+      "ta": "மெட்டாலாக்சில்-M 4% + மான்கோசெப் 64% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 30,
+    "review_note": "Source prints the rate as '@ 025% 1 Kg/ acre'. Confirm.",
+    "verified": false
+  },
+  {
+    "id": 19,
+    "disease_id": 10,
+    "name": "Dimethomorph 50% WP",
+    "dosage": "400 g in 300 l of water per acre",
+    "application": "Foliar spray",
+    "frequency": "Second spray after 16 days",
+    "translations": {
+      "hi": "डाइमेथोमॉर्फ 50% WP",
+      "te": "డైమెథోమార్ఫ్ 50% WP",
+      "ta": "டைமெதோமார்ஃப் 50% WP"
+    },
+    "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
+    "source_pdf_page": 30,
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "verified": false
+  }
 ]
