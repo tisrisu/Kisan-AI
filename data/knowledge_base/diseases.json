@@ -14,7 +14,14 @@
       "hi": "चावल का ब्लास्ट",
       "te": "వరి బ్లాస్ట్",
       "ta": "நெல் பிளாஸ்ட்"
-    }
+    },
+    "prevention": [
+      "Grow a blast-resistant variety recommended for your area. Ask your local KVK or agriculture office which ones.",
+      "Use seed from a healthy crop and treat it before sowing.",
+      "Do not apply too much nitrogen. Split urea into two or three doses instead of one large dose.",
+      "Do not let the field dry out for long. Blast spreads faster in dry, stressed plants.",
+      "Remove grass weeds from bunds and burn or bury straw and stubble from infected fields."
+    ]
   },
   {
     "id": 1,
@@ -31,7 +38,14 @@
       "hi": "जीवाणु पत्ती झुलसा",
       "te": "బ్యాక్టీరియల్ ఆకు తెగులు",
       "ta": "பாக்டீரியல் இலை எரிப்பு"
-    }
+    },
+    "prevention": [
+      "Grow a variety recommended as resistant to bacterial leaf blight in your area.",
+      "Do not apply too much nitrogen. Give enough potash.",
+      "Do not cut the tips of seedlings at transplanting. The bacteria enter through wounds.",
+      "Do not let water flow from an infected field into a healthy one.",
+      "Remove weeds from bunds and plough in or destroy stubble after harvest."
+    ]
   },
   {
     "id": 2,
@@ -49,7 +63,13 @@
       "hi": "भूरा धब्बा",
       "te": "గోధుమ మచ్చ",
       "ta": "பழுப்பு புள்ளி"
-    }
+    },
+    "prevention": [
+      "Brown spot is worst in poor or hungry soil. Apply balanced fertiliser, including potash, based on a soil test if you can.",
+      "Use seed from a healthy crop and treat it before sowing.",
+      "Avoid water stress, especially at flowering and grain filling.",
+      "Remove weeds from the field and bunds."
+    ]
   },
   {
     "id": 3,
@@ -66,7 +86,14 @@
       "hi": "आवरण अंगमारी",
       "te": "తొడుగు తెగులు",
       "ta": "உறை கருகல்"
-    }
+    },
+    "prevention": [
+      "Do not plant too close. Wider spacing keeps the base of the plants drier.",
+      "Do not apply too much nitrogen.",
+      "Remove weeds from bunds.",
+      "Plough deeply in summer to bury the fungus left in the soil and stubble.",
+      "Do not let water flow from an infected field into a healthy one."
+    ]
   },
   {
     "id": 4,
@@ -83,7 +110,14 @@
       "hi": "धान का टुंग्रो",
       "te": "వరి టుంగ్రో",
       "ta": "நெல் துங்ரோ"
-    }
+    },
+    "prevention": [
+      "Tungro is spread by green leafhoppers. Watch for them in the nursery and the young crop, and control them early.",
+      "Pull out and destroy plants with tungro as soon as you see them.",
+      "Plough in stubble and ratoon plants after harvest so the virus has nowhere to survive.",
+      "Plant at the same time as neighbouring farmers, so leafhoppers cannot move from older crops to younger ones.",
+      "Grow a variety recommended as tolerant to tungro in your area."
+    ]
   },
   {
     "id": 5,
@@ -98,7 +132,12 @@
       "hi": "स्वस्थ धान",
       "te": "ఆరోగ్యకరమైన వరి",
       "ta": "ஆரோக்கியமான நெல்"
-    }
+    },
+    "prevention": [
+      "Keep checking the crop every week, especially the lower leaves and the base of the plants.",
+      "Use balanced fertiliser and avoid too much nitrogen.",
+      "Keep bunds free of weeds."
+    ]
   },
   {
     "id": 6,
@@ -115,7 +154,14 @@
       "hi": "गेहूं पीला रतुआ",
       "te": "గోధుమ పసుపు తుప్పు",
       "ta": "கோதுமை மஞ்சள் துரு"
-    }
+    },
+    "prevention": [
+      "Grow a yellow-rust-resistant variety recommended for your zone. Ask your local KVK which ones.",
+      "Sow on time. Late-sown wheat is hit harder.",
+      "Do not apply too much nitrogen or irrigate more than needed.",
+      "From December to February, walk the field every week. Act on the first yellow patches before they spread.",
+      "Remove volunteer wheat plants growing after harvest."
+    ]
   },
   {
     "id": 7,
@@ -132,7 +178,13 @@
       "hi": "गेहूं भूरा रतुआ",
       "te": "గోధుమ గోధుమరంగు తుప్పు",
       "ta": "கோதுமை பழுப்பு துரு"
-    }
+    },
+    "prevention": [
+      "Grow a brown-rust-resistant variety recommended for your zone.",
+      "Sow on time and use balanced fertiliser.",
+      "Remove volunteer wheat plants growing after harvest.",
+      "Check the field every week from tillering onwards."
+    ]
   },
   {
     "id": 8,
@@ -147,7 +199,11 @@
       "hi": "स्वस्थ गेहूं",
       "te": "ఆరోగ్యకరమైన గోధుమ",
       "ta": "ஆரோக்கியமான கோதுமை"
-    }
+    },
+    "prevention": [
+      "Keep checking the crop every week, especially from December to February when rusts appear.",
+      "Use balanced fertiliser and avoid too much nitrogen."
+    ]
   },
   {
     "id": 9,
@@ -164,7 +220,14 @@
       "hi": "अगेती अंगमारी",
       "te": "ముందస్తు ఎండు",
       "ta": "முன்கூட்டிய கருகல்"
-    }
+    },
+    "prevention": [
+      "Rotate crops. Do not plant potato, tomato, brinjal or chilli in the same field for two to three years.",
+      "Plant certified, disease-free seed tubers.",
+      "Feed the crop well, with enough nitrogen and potash. Weak plants get early blight more easily.",
+      "Remove and destroy infected leaves and crop debris after harvest.",
+      "Water in the morning so leaves dry quickly."
+    ]
   },
   {
     "id": 10,
@@ -182,7 +245,15 @@
       "hi": "पछेती अंगमारी",
       "te": "ఆలస్య ఎండు",
       "ta": "தாமத கருகல்"
-    }
+    },
+    "prevention": [
+      "Plant certified, disease-free seed tubers.",
+      "Destroy heaps of rejected tubers and volunteer potato plants. They carry the disease to the new crop.",
+      "Earth up the ridges well so the tubers stay covered.",
+      "Avoid irrigating in cool, cloudy, humid weather. Follow late blight warnings from your local agriculture office.",
+      "Cut and remove the haulms 10 to 15 days before digging, so the disease does not reach the tubers.",
+      "Grow a variety recommended as resistant to late blight in your area."
+    ]
   },
   {
     "id": 11,
@@ -197,6 +268,10 @@
       "hi": "स्वस्थ आलू",
       "te": "ఆరోగ్యకరమైన బంగాళాదుంప",
       "ta": "ஆரோக்கியமான உருளைக்கிழங்கு"
-    }
+    },
+    "prevention": [
+      "Keep checking the crop every week, especially in cool, cloudy or foggy weather.",
+      "Plant certified seed tubers and rotate crops."
+    ]
   }
 ]

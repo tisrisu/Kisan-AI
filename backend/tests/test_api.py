@@ -29,6 +29,7 @@ def test_diagnose_saves_and_can_be_fetched(client, use_engine, leaf_jpeg):
     assert body["diagnosis_id"] > 0
     assert body["medications"], "rice blast has medications in the knowledge base"
     assert body["precautions"]
+    assert body["prevention_tips"]
     assert body["model_type"] == "fusion_base"
 
     # The client's filename never reaches the disk.

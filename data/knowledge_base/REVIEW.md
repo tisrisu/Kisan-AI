@@ -39,6 +39,14 @@ Each of these is also in the entry's `review_note` field.
 - **CIB&RC major-uses list.** No entry has been checked against the CIB&RC major-uses list for its crop and disease. PLAN.md requires that check.
 - **Translations.** The Hindi, Telugu and Tamil fields are transliterated product names. A native speaker should check them.
 
+## Prevention tips
+
+The `prevention` lists in `diseases.json` cover cultural practices and resistant varieties for all 12 classes. They follow the cultural-control advice in the IPM packages and TNAU Agritech pages listed above, but were written in plain language for farmers and are not quoted line by line, so they have no page references. The reviewer should read every line. Points to confirm:
+
+- No variety names are given; the tips send farmers to the local KVK instead. The reviewer may want to name resistant varieties per zone.
+- Late blight: the 10 to 15 day gap between haulm cutting and digging.
+- Yellow rust: the December to February scouting window fits the northern plains and hills; check it for other zones.
+
 ## Sign-off
 
 | Reviewer | Institution | Date | Entries changed |
