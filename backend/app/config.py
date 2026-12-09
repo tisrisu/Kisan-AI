@@ -1,11 +1,14 @@
 """
-KisanAI Backend Configuration
-Adapted for local development (SQLite, no Docker required).
+KisanAI backend configuration, read from environment variables and backend/.env.
+Paths do not depend on the directory uvicorn is started from.
 """
 
 import os
 from pathlib import Path
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
@@ -14,23 +17,22 @@ class Settings(BaseSettings):
     # App
     APP_NAME: str = "KisanAI"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
+    DEBUG: bool = False
     API_PREFIX: str = "/api/v1"
 
     # Database — SQLite for local dev (no Docker needed)
-    DATABASE_URL: str = "sqlite+aiosqlite:///./kisanai.db"
+    DATABASE_URL: str = f"sqlite+aiosqlite:///{(BACKEND_DIR / 'kisanai.db').as_posix()}"
 
-    # Redis (optional — gracefully degrades)
+    # Redis, for the fine-tuning task queue (not used yet)
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Local file storage (replaces MinIO for local dev)
-    UPLOAD_DIR: str = str(Path(__file__).parent.parent.parent / "data" / "uploads")
+    UPLOAD_DIR: str = str(REPO_ROOT / "data" / "uploads")
 
     # ML
-    MODEL_DIR: str = str(Path(__file__).parent.parent.parent / "models")
-    KNOWLEDGE_BASE_DIR: str = str(Path(__file__).parent.parent.parent / "data" / "knowledge_base")
+    MODEL_DIR: str = str(REPO_ROOT / "models")
+    KNOWLEDGE_BASE_DIR: str = str(REPO_ROOT / "data" / "knowledge_base")
     MAX_IMAGE_SIZE: int = 10 * 1024 * 1024  # 10MB
-    ALLOWED_IMAGE_TYPES: list = ["image/jpeg", "image/png", "image/jpg"]
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
@@ -38,9 +40,7 @@ class Settings(BaseSettings):
     # Fine-tuning
     MIN_SUBMISSIONS_FOR_FINETUNE: int = 50
 
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", case_sensitive=True)
 
 
 settings = Settings()
