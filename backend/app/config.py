@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
 
+    # Below this top-prediction confidence (percent) the answer is flagged as uncertain.
+    # Picked from ml.evaluate on the held-out test split (within crop): at 70 the model
+    # answers about 98% of photos at about 99% accuracy. Revisit once field photos exist.
+    CONFIDENCE_THRESHOLD: float = 70.0
+
     # Fine-tuning
     MIN_SUBMISSIONS_FOR_FINETUNE: int = 50
 

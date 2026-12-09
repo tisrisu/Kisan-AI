@@ -63,6 +63,7 @@ class DiagnoseResponse(BaseModel):
     disease_name: str
     scientific_name: str
     confidence: float
+    low_confidence: bool  # below settings.CONFIDENCE_THRESHOLD: ask for a clearer photo
     severity: Optional[SeverityInfo] = None  # the v1 model has no severity output
 
     # Top predictions

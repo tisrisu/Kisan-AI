@@ -292,7 +292,7 @@ Goal: a real trained model, measured on real photos.
 - [x] **Dev**: simplify the model to image-only with a small backbone. Move the pretrained download out of the request path. Keep the fusion code in a separate module for later.
 - [x] **Dev**: update `ml/train.py` to the new manifests. Make the val set use eval transforms. Save the class list next to the checkpoint.
 - [x] **Dev**: write `ml/evaluate.py`. It reports per-class precision/recall and a confusion matrix, on the held-out split and on the field set separately.
-- [ ] **Owner**: run training on the laptop GPU (Kaggle if it runs out of memory). Share the eval output.
+- [x] **Owner**: run training on the laptop GPU (Kaggle if it runs out of memory). Share the eval output.
 
 How to run it:
 
@@ -312,7 +312,15 @@ Notes on what was built:
 - After dropping 863 exact duplicates, the split is 8,530 train / 1,840 val / 1,838 test images over the 12 classes. Wheat is the smallest crop (about 1,650 images).
 - Some source photos are up to 6000x4000, so training decodes JPEGs at reduced scale; that cut an epoch from about 400 s to about 190 s on the laptop GPU.
 - `evaluate` reports results for all classes and "within crop" (only the photo's crop's classes allowed), to show what crop masking would gain.
-- [ ] **Dev**: pick the confidence threshold from the eval results, and add crop-based masking in inference.
+- [x] **Dev**: pick the confidence threshold from the eval results, and add crop-based masking in inference.
+
+First results (held-out test split, 1,838 photos, best epoch 18 of an early-stopped run, val macro F1 0.977):
+
+- Accuracy 98.1% over all 12 classes, 98.2% when only the photo's crop is allowed.
+- Weakest classes: rice bacterial leaf blight (F1 0.93), rice brown spot (0.94, mostly mistaken for blast) and wheat brown rust (0.96, sometimes called healthy).
+- Inference now limits predictions to the crop variety the farmer picked. With no or an unknown crop id, all 12 classes are allowed.
+- Threshold: 70%. Below it the API sets `low_confidence: true` (setting `CONFIDENCE_THRESHOLD`). On the test split, within crop, that answers 98.2% of photos at 98.8% accuracy. These numbers come from the same datasets as training, so field accuracy will be lower; recheck the threshold on field photos.
+- The UI does not use `low_confidence` yet (Phase 3).
 - [ ] **Owner**: decide whether field accuracy is good enough to show users.
 
 **Done when** there is a checkpoint, a written eval on field photos, and a chosen threshold.

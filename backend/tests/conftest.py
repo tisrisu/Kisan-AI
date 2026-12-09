@@ -28,14 +28,15 @@ class StubEngine:
     MODERATE = {"level": "Moderate", "level_id": 1, "confidence": 70.0,
                 "distribution": {"Mild": 20.0, "Moderate": 70.0, "Severe": 10.0}}
 
-    def __init__(self, disease_id: int, name: str, severity=MODERATE):
+    def __init__(self, disease_id: int, name: str, severity=MODERATE, confidence=91.5):
         self.disease_id = disease_id
+        self.confidence = confidence
         self.name = name
         self.severity = severity
 
     def predict_from_bytes(self, image_bytes, symptom_text, district_id, season_id, crop_id, top_k):
         pred = {"rank": 1, "disease_id": self.disease_id, "disease_name": self.name,
-                "scientific_name": "", "confidence": 91.5}
+                "scientific_name": "", "confidence": self.confidence}
         return {
             "predictions": [pred],
             "primary_diagnosis": pred,

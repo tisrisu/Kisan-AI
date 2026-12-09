@@ -58,6 +58,15 @@ def test_model_without_severity(client, use_engine, leaf_jpeg):
     assert again["severity"] is None
 
 
+def test_low_confidence_flag(client, use_engine, leaf_jpeg):
+    use_engine(StubEngine(0, "Rice Blast", confidence=91.5))
+    assert post_diagnose(client, leaf_jpeg).json()["low_confidence"] is False
+    use_engine(StubEngine(0, "Rice Blast", confidence=40.0))
+    body = post_diagnose(client, leaf_jpeg).json()
+    assert body["low_confidence"] is True
+    assert client.get(f"{API}/diagnoses/{body['diagnosis_id']}").json()["low_confidence"] is True
+
+
 def test_unknown_diagnosis_is_404(client, use_engine):
     use_engine(None)
     assert client.get(f"{API}/diagnoses/999999").status_code == 404
