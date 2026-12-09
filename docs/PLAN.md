@@ -288,11 +288,27 @@ Goal: a real trained model, measured on real photos.
 
 - [ ] **Owner**: download the datasets listed under Decisions into `data/raw/` (git-ignored).
 - [ ] **Owner**: start collecting the field test set: real photos, one folder per class, labelled by someone who knows the diseases.
-- [ ] **Dev**: write `ml/prepare_data.py`. It maps dataset labels to our class ids, makes stratified train/val/test splits, and writes manifest files.
-- [ ] **Dev**: simplify the model to image-only with a small backbone. Move the pretrained download out of the request path. Keep the fusion code in a separate module for later.
-- [ ] **Dev**: update `ml/train.py` to the new manifests. Make the val set use eval transforms. Save the class list next to the checkpoint.
-- [ ] **Dev**: write `ml/evaluate.py`. It reports per-class precision/recall and a confusion matrix, on the held-out split and on the field set separately.
+- [x] **Dev**: write `ml/prepare_data.py`. It maps dataset labels to our class ids, makes stratified train/val/test splits, and writes manifest files.
+- [x] **Dev**: simplify the model to image-only with a small backbone. Move the pretrained download out of the request path. Keep the fusion code in a separate module for later.
+- [x] **Dev**: update `ml/train.py` to the new manifests. Make the val set use eval transforms. Save the class list next to the checkpoint.
+- [x] **Dev**: write `ml/evaluate.py`. It reports per-class precision/recall and a confusion matrix, on the held-out split and on the field set separately.
 - [ ] **Owner**: run training on the laptop GPU (Kaggle if it runs out of memory). Share the eval output.
+
+How to run it:
+
+```
+python -m ml.prepare_data     # reads data/raw/ and data/field/, writes data/manifests/
+python -m ml.train            # writes models/base/best_model.pth
+python -m ml.evaluate         # test split and field set, writes models/base/eval_*.json
+```
+
+Notes on what was built:
+
+- Dataset folders go in `data/raw/<name>/`, using the names in `ml/datasets.json`. Field photos go in `data/field/<class slug>/`, with slugs from `ml/classes.py`.
+- `prepare_data` stops and lists any folder it cannot map to a class. Add an alias or a skip entry to `ml/datasets.json` and rerun. The IARI wheat set's "control" folder is left unmapped on purpose: the Owner should check whether it means healthy plants.
+- The model is EfficientNet-B0 at 224px, image only. The fusion model's training code moved to `ml/fusion_train.py`; `ml/finetune.py` imports from there.
+- The new model has no severity output. The API now returns `severity: null` and the UI hides the meter. Severity can come back once there is labelled data for it.
+- `evaluate` reports results for all classes and "within crop" (only the photo's crop's classes allowed), to show what crop masking would gain.
 - [ ] **Dev**: pick the confidence threshold from the eval results, and add crop-based masking in inference.
 - [ ] **Owner**: decide whether field accuracy is good enough to show users.
 
