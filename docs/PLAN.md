@@ -262,18 +262,21 @@ Goal: agree on the scope, and get the repo into a clean state.
 
 Goal: the API runs, never fakes a result, and has tests.
 
-- [ ] **Dev**: remove the fake result paths in `MLService` and `InferenceEngine`.
+- [x] **Dev**: remove the fake result paths in `MLService` and `InferenceEngine`.
   - A missing model gives a clear 503.
   - Checkpoints load with `strict=True`.
-- [ ] **Dev**: run inference in a thread pool. Load the model once at startup and drop the duplicate service.
-- [ ] **Dev**: sanitise upload filenames. Return a real error when the DB write fails.
-- [ ] **Dev**: add `GET /diagnoses/{id}`. Fix the history N+1. Remove the redis import from `/health`.
-- [ ] **Dev**: build precautions and prevention tips per disease from the knowledge base, not a shared generic list.
-- [ ] **Dev**: config:
+- [x] **Dev**: run inference in a thread pool. Load the model once at startup and drop the duplicate service.
+- [x] **Dev**: sanitise upload filenames. Return a real error when the DB write fails.
+- [x] **Dev**: add `GET /diagnoses/{id}`. Fix the history N+1. Remove the redis import from `/health`.
+- [x] **Dev**: build precautions and prevention tips per disease from the knowledge base, not a shared generic list.
+  - Precautions are spray-safety lines, shown only when the disease has medications.
+  - Prevention tips come from a `prevention` list in `diseases.json`, empty until that data is sourced (Phase 0 non-chemical advice).
+- [x] **Dev**: config:
   - make the `.env` and SQLite paths independent of the working directory;
   - set `DEBUG` to off by default;
   - replace `datetime.utcnow`.
-- [ ] **Dev**: add a pytest suite for the routes. It uses a temp SQLite DB and a stub model, so it runs without weights.
+- [x] **Dev**: add a pytest suite for the routes. It uses a temp SQLite DB and a stub model, so it runs without weights.
+  - Run it from `backend/` with `pytest`.
 - [ ] **Owner**: run the tests locally.
 
 **Done when** `pytest` passes, and with no model present `/diagnose` returns 503 instead of Rice Blast.
@@ -319,7 +322,7 @@ Goal: verified field photos improve the model.
 - [ ] **Dev**: write `ml/export_feedback.py`. It turns verified submissions into a training manifest.
 - [ ] **Dev**: retraining script: base data plus verified field data. Always eval on the field set and refuse to replace the live model if accuracy drops.
 - [ ] **Owner**: do the reviewing, run retraining when there is enough new data.
-- [ ] Optional, later: per-district LoRA adapters, if eval shows clear per-district gaps. This needs a correct adapter path and a fix for the adapter stacking.
+- [ ] Optional, later: per-district LoRA adapters, if eval shows clear per-district gaps. This needs a correct adapter path and a fix for the adapter stacking: `PeftModel.from_pretrained` wraps the shared base model in place, so each district load changes the model every other request uses.
 
 **Done when** one retraining cycle has run end to end and its eval is recorded.
 
