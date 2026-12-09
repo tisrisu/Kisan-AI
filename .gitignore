@@ -50,6 +50,8 @@ backend/kisanai.db
 
 # ── Raw training datasets (downloaded, large) ─────────────────────
 data/raw/
+data/field/
+data/manifests/
 
 # ── Uploads (user data — never commit) ───────────────────────────
 data/uploads/*

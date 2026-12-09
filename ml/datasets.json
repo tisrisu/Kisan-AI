@@ -1,0 +1,49 @@
+{
+  "datasets": {
+    "rice_bd5": {"crop": "rice"},
+    "riceleafbd": {"crop": "rice"},
+    "rice_bacterial_fungal": {"crop": "rice"},
+    "wheat_jic": {"crop": "wheat"},
+    "wheat_holeta": {"crop": "wheat"},
+    "wheat_iari": {"crop": "wheat"},
+    "potato_tanzania": {"crop": "potato", "max_per_class": 2000}
+  },
+  "aliases": {
+    "rice": {
+      "blast": "rice_blast",
+      "leaf blast": "rice_blast",
+      "bacterial leaf blight": "rice_bacterial_leaf_blight",
+      "bacterial blight": "rice_bacterial_leaf_blight",
+      "blb": "rice_bacterial_leaf_blight",
+      "brown spot": "rice_brown_spot",
+      "sheath blight": "rice_sheath_blight",
+      "tungro": "rice_tungro",
+      "healthy": "rice_healthy",
+      "healthy leaf": "rice_healthy"
+    },
+    "wheat": {
+      "yellow rust": "wheat_yellow_rust",
+      "stripe rust": "wheat_yellow_rust",
+      "brown rust": "wheat_brown_rust",
+      "leaf rust": "wheat_brown_rust",
+      "healthy": "wheat_healthy"
+    },
+    "potato": {
+      "early blight": "potato_early_blight",
+      "late blight": "potato_late_blight",
+      "healthy": "potato_healthy"
+    }
+  },
+  "skip": [
+    "augmented",
+    "augmented images",
+    "augmented data",
+    "narrow brown spot",
+    "leaf smut",
+    "hispa",
+    "septoria",
+    "mildew",
+    "powdery mildew",
+    "stem rust"
+  ]
+}
