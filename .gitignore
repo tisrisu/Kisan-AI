@@ -48,6 +48,9 @@ models/lora_adapters/**/*.bin
 *.sqlite3
 backend/kisanai.db
 
+# ── Raw training datasets (downloaded, large) ─────────────────────
+data/raw/
+
 # ── Uploads (user data — never commit) ───────────────────────────
 data/uploads/*
 !data/uploads/.gitkeep
@@ -73,3 +76,4 @@ Thumbs.db
 
 # ── Test artefacts ───────────────────────────────────────────────
 test_leaf.jpg
+
