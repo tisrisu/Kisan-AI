@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader
 from transformers import BertTokenizer
 
 from ml.models.fusion_model import CropDiseaseFusionModel
-from ml.train import (
+from ml.fusion_train import (
     CropDiseaseDataset,
     FocalLoss,
     Trainer,
