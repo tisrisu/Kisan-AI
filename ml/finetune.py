@@ -85,7 +85,7 @@ class DistrictFineTuner:
         base_config = checkpoint.get("config", {})
 
         model = CropDiseaseFusionModel(
-            num_diseases=base_config.get("num_diseases", 38),
+            num_diseases=base_config.get("num_diseases", 12),
             num_districts=base_config.get("num_districts", 100),
             num_seasons=base_config.get("num_seasons", 3),
             num_crops=base_config.get("num_crops", 50),

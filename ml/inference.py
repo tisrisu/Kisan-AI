@@ -46,7 +46,7 @@ class InferenceEngine:
         model_dir: str = "models",
         disease_names_file: str = "data/knowledge_base/diseases.json",
         device: Optional[str] = None,
-        num_diseases: int = 38,
+        num_diseases: int = 12,
         num_districts: int = 100,
         num_seasons: int = 3,
         num_crops: int = 50,

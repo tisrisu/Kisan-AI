@@ -416,7 +416,7 @@ def main():
         "train_file": "data/train.json",
         "val_file": "data/val.json",
         "image_root": "data/images",
-        "num_diseases": 38,
+        "num_diseases": 12,
         "num_districts": 100,
         "num_seasons": 3,
         "num_crops": 50,

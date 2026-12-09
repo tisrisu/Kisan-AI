@@ -156,7 +156,7 @@ class CropDiseaseFusionModel(nn.Module):
         → Severity Grading head (3-class softmax)
     """
 
-    def __init__(self, num_diseases: int = 38, num_districts: int = 100,
+    def __init__(self, num_diseases: int = 12, num_districts: int = 100,
                  num_seasons: int = 3, num_crops: int = 50):
         super().__init__()
 
