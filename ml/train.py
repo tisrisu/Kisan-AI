@@ -368,7 +368,7 @@ class Trainer:
                 self.best_val_loss = val_metrics["loss"]
                 self.patience_counter = 0
                 self.save_checkpoint(epoch, val_metrics, is_best=True)
-                logger.info(f"  ✓ New best model saved (val_loss: {val_metrics['loss']:.4f})")
+                logger.info(f"  New best model saved (val_loss: {val_metrics['loss']:.4f})")
             else:
                 self.patience_counter += 1
 

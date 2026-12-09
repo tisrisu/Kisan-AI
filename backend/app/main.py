@@ -1,6 +1,5 @@
 """
-KisanAI — FastAPI Application Entry Point
-Configured for local development (SQLite, demo ML mode).
+KisanAI - FastAPI application entry point
 """
 
 import logging
@@ -11,13 +10,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Add project root to path for ML imports
-project_root = str(Path(__file__).parent.parent.parent)
+# The backend imports the ml package from the repo root.
+project_root = str(Path(__file__).resolve().parent.parent.parent)
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 from app.config import settings
 from app.db.database import init_db
+from app.db.seed import seed_knowledge_base
+from app.services.ml_service import ModelUnavailable, get_ml_service
 from app.api.routes import diagnosis, feedback, history
 
 logging.basicConfig(
@@ -29,43 +30,19 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application startup and shutdown events."""
-    # Startup
-    logger.info(f"🌿 Starting {settings.APP_NAME} v{settings.APP_VERSION}")
+    logger.info(f"Starting {settings.APP_NAME} {settings.APP_VERSION}")
+    await init_db()
+    await seed_knowledge_base()
 
-    # Initialize database tables
+    # Load the model once. Without it the API still serves reference data,
+    # and /diagnose answers 503.
     try:
-        await init_db()
-        logger.info("✅ Database tables created/verified")
-    except Exception as e:
-        logger.warning(f"⚠️ Database initialization skipped: {e}")
+        get_ml_service().get_engine()
+    except ModelUnavailable as e:
+        logger.warning(f"Diagnosis disabled: {e}")
 
-    # Seed knowledge base on first run
-    try:
-        from app.db.seed import seed_knowledge_base
-        await seed_knowledge_base()
-        logger.info("✅ Knowledge base seeded")
-    except Exception as e:
-        logger.warning(f"⚠️ Knowledge base seeding skipped: {e}")
-
-    # Pre-load ML service (will fall back to demo mode if no PyTorch)
-    try:
-        from app.services.ml_service import MLService
-        ml = MLService(
-            model_dir=settings.MODEL_DIR,
-            knowledge_base_dir=settings.KNOWLEDGE_BASE_DIR,
-        )
-        logger.info("✅ ML Service initialized (demo mode if no model weights)")
-    except Exception as e:
-        logger.warning(f"⚠️ ML Service initialization skipped: {e}")
-
-    logger.info(f"🚀 {settings.APP_NAME} is ready!")
-    logger.info(f"📖 API docs: http://localhost:8000/docs")
-    logger.info(f"🌐 Frontend: http://localhost:3000")
     yield
-
-    # Shutdown
-    logger.info(f"👋 Shutting down {settings.APP_NAME}")
+    logger.info(f"Shutting down {settings.APP_NAME}")
 
 
 # Create FastAPI app

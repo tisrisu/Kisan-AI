@@ -1,37 +1,78 @@
 """
-KisanAI — Diagnosis API Route
-POST /api/v1/diagnose — Upload image + metadata → Get diagnosis
+KisanAI - diagnosis routes
+
+POST /diagnose          upload a leaf photo with context, get a diagnosis
+GET  /diagnoses/{id}    fetch a saved diagnosis
 """
 
-import uuid
+import io
 import logging
-from datetime import datetime
+import os
+import uuid
 
-from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from PIL import Image, UnidentifiedImageError
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.database import get_db
-from app.models.models import Submission, Diagnosis, Disease, Medication, District, CropVariety
-from app.schemas.schemas import DiagnoseResponse, PredictionItem, SeverityInfo, MedicationItem
 from app.config import settings
+from app.db.database import get_db
+from app.models.models import Diagnosis, Submission
+from app.schemas.schemas import DiagnoseResponse, MedicationItem, PredictionItem, SeverityInfo
+from app.services.ml_service import MLService, ModelUnavailable, get_ml_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# Global ML service instance (initialized in main.py)
-_ml_service = None
+SEASONS = {"kharif": 0, "rabi": 1, "zaid": 2}
+IMAGE_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png"}
+# Embedding table sizes in ml/models/fusion_model.py
+NUM_DISTRICTS = 100
+NUM_CROPS = 50
 
 
-def get_ml_service():
-    global _ml_service
-    if _ml_service is None:
-        from app.services.ml_service import MLService
-        _ml_service = MLService(
-            model_dir=settings.MODEL_DIR,
-            knowledge_base_dir=settings.KNOWLEDGE_BASE_DIR,
-        )
-    return _ml_service
+def _check_image(image_bytes: bytes) -> str:
+    """Return the file extension for a real JPEG or PNG, else raise 400."""
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            fmt = img.format
+            img.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError):
+        raise HTTPException(status_code=400, detail="The file is not a readable image.")
+    if fmt not in IMAGE_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Only JPG and PNG images are accepted.")
+    return IMAGE_EXTENSIONS[fmt]
+
+
+def _build_response(submission: Submission, diagnosis: Diagnosis, severity: dict,
+                    ml: MLService) -> DiagnoseResponse:
+    disease_id = diagnosis.disease_id
+    disease_info = ml.get_disease(disease_id)
+    return DiagnoseResponse(
+        submission_id=submission.id,
+        diagnosis_id=diagnosis.id,
+        disease_name=diagnosis.disease_name,
+        scientific_name=diagnosis.scientific_name or "",
+        confidence=diagnosis.confidence,
+        severity=SeverityInfo(**severity),
+        predictions=[PredictionItem(**p) for p in diagnosis.top_predictions or []],
+        medications=[
+            MedicationItem(
+                id=m["id"],
+                name=m["name"],
+                dosage=m["dosage"],
+                application=m.get("application"),
+                frequency=m.get("frequency"),
+                translations=m.get("translations", {}),
+            )
+            for m in ml.get_medications(disease_id)
+        ],
+        precautions=ml.get_precautions(disease_id),
+        prevention_tips=ml.get_prevention_tips(disease_id),
+        model_type=diagnosis.model_type or "",
+        translations=disease_info.get("translations", {}),
+        created_at=diagnosis.created_at,
+    )
 
 
 @router.post("/diagnose", response_model=DiagnoseResponse)
@@ -43,66 +84,55 @@ async def diagnose(
     symptom_text: str = Form(default="", description="Symptom description (any language)"),
     farmer_id: int = Form(default=None, description="Farmer ID (optional)"),
     db: AsyncSession = Depends(get_db),
+    ml: MLService = Depends(get_ml_service),
 ):
-    """
-    Upload a leaf photo + metadata and receive AI diagnosis.
+    """Run the model on a leaf photo and save the result."""
+    season = season.lower()
+    if season not in SEASONS:
+        raise HTTPException(status_code=400, detail="Season must be kharif, rabi or zaid.")
+    if not 0 <= district_id < NUM_DISTRICTS:
+        raise HTTPException(status_code=400, detail="Unknown district.")
+    if not 0 <= crop_variety_id < NUM_CROPS:
+        raise HTTPException(status_code=400, detail="Unknown crop.")
 
-    Flow:
-    1. Validate and save uploaded image
-    2. Preprocess image (380×380, normalize)
-    3. Run multi-modal classifier (image + text + context)
-    4. Look up medications from knowledge base
-    5. Return full diagnosis with treatment recommendations
-    """
-    # Validate image
-    if image.content_type not in settings.ALLOWED_IMAGE_TYPES:
-        raise HTTPException(status_code=400, detail=f"Invalid image type: {image.content_type}. Allowed: JPG, PNG")
-
-    image_bytes = await image.read()
+    image_bytes = await image.read(settings.MAX_IMAGE_SIZE + 1)
     if len(image_bytes) > settings.MAX_IMAGE_SIZE:
         raise HTTPException(status_code=400, detail="Image too large. Maximum size is 10MB.")
+    extension = _check_image(image_bytes)
 
-    # Map season string to ID
-    season_map = {"kharif": 0, "rabi": 1, "zaid": 2}
-    season_id = season_map.get(season.lower(), 0)
-
-    # Generate image path
-    image_filename = f"{uuid.uuid4().hex}_{image.filename}"
-    image_path = f"uploads/{image_filename}"
-
-    # Save image locally
-    import os
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    with open(os.path.join(settings.UPLOAD_DIR, image_filename), "wb") as f:
-        f.write(image_bytes)
-
-    # Run ML inference
-    ml_service = get_ml_service()
-    result = await ml_service.diagnose(
-        image_bytes=image_bytes,
-        symptom_text=symptom_text or "",
-        district_id=district_id,
-        season_id=season_id,
-        crop_id=crop_variety_id,
-    )
+    try:
+        result = await ml.diagnose(
+            image_bytes=image_bytes,
+            symptom_text=symptom_text or "",
+            district_id=district_id,
+            season_id=SEASONS[season],
+            crop_id=crop_variety_id,
+        )
+    except ModelUnavailable as e:
+        logger.error(f"Diagnosis refused: {e}")
+        raise HTTPException(status_code=503, detail="The diagnosis model is not available right now.")
 
     primary = result["primary_diagnosis"]
     severity = result["severity"]
 
-    # Save submission to database
+    # The client's filename is never used on disk.
+    image_filename = f"{uuid.uuid4().hex}{extension}"
+    disk_path = os.path.join(settings.UPLOAD_DIR, image_filename)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    with open(disk_path, "wb") as f:
+        f.write(image_bytes)
+
     try:
         submission = Submission(
             farmer_id=farmer_id,
-            image_path=image_path,
-            crop_variety_id=crop_variety_id if crop_variety_id > 0 else None,
-            district_id=district_id if district_id > 0 else None,
-            season=season.lower(),
+            image_path=f"uploads/{image_filename}",
+            crop_variety_id=crop_variety_id or None,
+            district_id=district_id or None,
+            season=season,
             symptom_text=symptom_text,
         )
         db.add(submission)
         await db.flush()
-
-        # Save diagnosis
         diagnosis = Diagnosis(
             submission_id=submission.id,
             disease_id=primary["disease_id"],
@@ -112,51 +142,41 @@ async def diagnose(
             severity=severity["level"].lower(),
             severity_confidence=severity["confidence"],
             top_predictions=result["predictions"],
-            model_type=result.get("model_info", {}).get("type", "base"),
+            model_type=result["model_info"]["type"],
         )
         db.add(diagnosis)
         await db.commit()
-        await db.refresh(submission)
-        await db.refresh(diagnosis)
-
-        submission_id = submission.id
-        diagnosis_id = diagnosis.id
-    except Exception as e:
-        logger.error(f"Database error: {e}")
+    except Exception:
+        logger.exception("Could not save the diagnosis")
         await db.rollback()
-        submission_id = 0
-        diagnosis_id = 0
+        os.remove(disk_path)
+        raise HTTPException(status_code=500, detail="The diagnosis could not be saved.")
 
-    # Build response
-    predictions = [PredictionItem(**p) for p in result["predictions"]]
-    severity_info = SeverityInfo(**severity)
+    return _build_response(submission, diagnosis, severity, ml)
 
-    medications = []
-    for med in result.get("medications", []):
-        medications.append(MedicationItem(
-            id=med.get("id", 0),
-            name=med["name"],
-            dosage=med["dosage"],
-            application=med.get("application"),
-            frequency=med.get("frequency"),
-            translations=med.get("translations", {}),
-        ))
 
-    # Disease translations
-    disease_info = result.get("disease_info", {})
+@router.get("/diagnoses/{diagnosis_id}", response_model=DiagnoseResponse)
+async def get_diagnosis(
+    diagnosis_id: int,
+    db: AsyncSession = Depends(get_db),
+    ml: MLService = Depends(get_ml_service),
+):
+    """Fetch a saved diagnosis with its treatment advice."""
+    row = (await db.execute(
+        select(Diagnosis, Submission)
+        .join(Submission, Diagnosis.submission_id == Submission.id)
+        .where(Diagnosis.id == diagnosis_id)
+    )).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Diagnosis not found")
+    diagnosis, submission = row
 
-    return DiagnoseResponse(
-        submission_id=submission_id,
-        diagnosis_id=diagnosis_id,
-        disease_name=primary["disease_name"],
-        scientific_name=primary.get("scientific_name", ""),
-        confidence=primary["confidence"],
-        severity=severity_info,
-        predictions=predictions,
-        medications=medications,
-        precautions=result.get("precautions", []),
-        prevention_tips=result.get("prevention_tips", []),
-        model_type=result.get("model_info", {}).get("type", "base"),
-        translations=disease_info.get("translations", {}),
-        created_at=datetime.utcnow(),
-    )
+    # Only the level and its confidence are stored, not the full distribution.
+    level = diagnosis.severity.capitalize()
+    severity = {
+        "level": level,
+        "level_id": ["Mild", "Moderate", "Severe"].index(level),
+        "confidence": diagnosis.severity_confidence or 0.0,
+        "distribution": {},
+    }
+    return _build_response(submission, diagnosis, severity, ml)

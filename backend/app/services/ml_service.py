@@ -1,191 +1,121 @@
 """
-KisanAI — ML Service (orchestrates inference)
+KisanAI - ML service
+
+Wraps the inference engine and adds medications and advice from the
+knowledge base. There is no fallback result: if the model is missing or
+inference fails, the caller gets an exception.
 """
 
+import asyncio
 import json
 import logging
 from pathlib import Path
-from typing import Optional
+
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
+# Safe-use advice shown with any chemical recommendation.
+SPRAY_PRECAUTIONS = [
+    "Read the product label and follow its dose and its waiting period before harvest.",
+    "Wear gloves, a mask and full sleeves while mixing and spraying.",
+    "Do not spray in strong wind or just before rain.",
+    "Keep spray away from ponds, canals and wells.",
+    "Wash hands and clothes after spraying. Store chemicals away from children and food.",
+    "Contact your nearest KVK or agriculture officer if the disease keeps spreading.",
+]
+
+
+class ModelUnavailable(RuntimeError):
+    """The model checkpoint is missing or could not be loaded."""
+
 
 class MLService:
-    """
-    Orchestrates ML inference for crop disease diagnosis.
-    Wraps the inference engine and provides a clean API for the routes.
-    """
-
     def __init__(self, model_dir: str, knowledge_base_dir: str):
         self.model_dir = Path(model_dir)
         self.knowledge_base_dir = Path(knowledge_base_dir)
         self._engine = None
-        self._diseases = None
-        self._medications = None
-
-        # Load knowledge base
+        self._diseases = {}
+        self._medications = {}
         self._load_knowledge_base()
 
     def _load_knowledge_base(self):
-        """Load disease and medication data from JSON files."""
-        diseases_file = self.knowledge_base_dir / "diseases.json"
-        medications_file = self.knowledge_base_dir / "medications.json"
+        with open(self.knowledge_base_dir / "diseases.json", encoding="utf-8") as f:
+            self._diseases = {d["id"]: d for d in json.load(f)}
+        with open(self.knowledge_base_dir / "medications.json", encoding="utf-8") as f:
+            for med in json.load(f):
+                self._medications.setdefault(med["disease_id"], []).append(med)
 
-        try:
-            with open(diseases_file, "r", encoding="utf-8") as f:
-                diseases_list = json.load(f)
-                self._diseases = {d["id"]: d for d in diseases_list}
-        except FileNotFoundError:
-            logger.warning(f"Diseases file not found: {diseases_file}")
-            self._diseases = {}
+    @property
+    def checkpoint_path(self) -> Path:
+        return self.model_dir / "base" / "best_model.pth"
 
-        try:
-            with open(medications_file, "r", encoding="utf-8") as f:
-                medications_list = json.load(f)
-                # Group by disease_id
-                self._medications = {}
-                for med in medications_list:
-                    disease_id = med["disease_id"]
-                    if disease_id not in self._medications:
-                        self._medications[disease_id] = []
-                    self._medications[disease_id].append(med)
-        except FileNotFoundError:
-            logger.warning(f"Medications file not found: {medications_file}")
-            self._medications = {}
+    def is_ready(self) -> bool:
+        return self._engine is not None
 
     def get_engine(self):
-        """Lazy-load the inference engine (heavy initialization)."""
-        if self._engine is None:
-            try:
-                from ml.inference import InferenceEngine
-                self._engine = InferenceEngine(
-                    model_dir=str(self.model_dir),
-                    disease_names_file=str(self.knowledge_base_dir / "diseases.json"),
-                )
-                logger.info("ML InferenceEngine loaded successfully")
-            except Exception as e:
-                logger.error(f"Failed to load ML engine: {e}")
-                self._engine = None
-        return self._engine
+        """Build the inference engine and load the base model. Raises ModelUnavailable."""
+        if self._engine is not None:
+            return self._engine
+        # Checked here so a missing model costs nothing per request.
+        if not self.checkpoint_path.exists():
+            raise ModelUnavailable(f"No model checkpoint at {self.checkpoint_path}")
+        try:
+            from ml.inference import InferenceEngine
+            engine = InferenceEngine(
+                model_dir=str(self.model_dir),
+                disease_names_file=str(self.knowledge_base_dir / "diseases.json"),
+            )
+            engine.load_model()
+        except Exception as e:
+            raise ModelUnavailable(f"Model failed to load: {e}") from e
+        self._engine = engine
+        logger.info("Inference engine loaded")
+        return engine
 
     async def diagnose(self, image_bytes: bytes, symptom_text: str,
                        district_id: int = 0, season_id: int = 0,
                        crop_id: int = 0) -> dict:
-        """
-        Run diagnosis on uploaded image + metadata.
+        """Run the model and add medications and advice for the top prediction."""
+        engine = await asyncio.to_thread(self.get_engine)
+        # Inference is CPU/GPU bound; keep it off the event loop.
+        result = await asyncio.to_thread(
+            engine.predict_from_bytes,
+            image_bytes=image_bytes,
+            symptom_text=symptom_text,
+            district_id=district_id,
+            season_id=season_id,
+            crop_id=crop_id,
+            top_k=3,
+        )
+        disease_id = result["primary_diagnosis"]["disease_id"]
+        result["medications"] = self.get_medications(disease_id)
+        result["precautions"] = self.get_precautions(disease_id)
+        result["prevention_tips"] = self.get_prevention_tips(disease_id)
+        result["disease_info"] = self._diseases.get(disease_id, {})
+        return result
 
-        Returns enriched results with medications and precautions.
-        """
-        engine = self.get_engine()
-
-        if engine is None:
-            # Return mock/demo results when model isn't loaded
-            return self._get_demo_results(district_id, season_id, crop_id)
-
-        try:
-            # Run ML inference
-            result = engine.predict_from_bytes(
-                image_bytes=image_bytes,
-                symptom_text=symptom_text,
-                district_id=district_id,
-                season_id=season_id,
-                crop_id=crop_id,
-                top_k=3,
-            )
-
-            # Enrich with medications and precautions
-            primary = result["predictions"][0]
-            disease_id = primary["disease_id"]
-
-            result["medications"] = self.get_medications(disease_id)
-            result["precautions"] = self.get_precautions(disease_id)
-            result["prevention_tips"] = self.get_prevention_tips(disease_id)
-            result["disease_info"] = self._diseases.get(disease_id, {})
-
-            return result
-
-        except Exception as e:
-            logger.error(f"Inference failed: {e}")
-            return self._get_demo_results(district_id, season_id, crop_id)
+    def get_disease(self, disease_id: int) -> dict:
+        return self._diseases.get(disease_id, {})
 
     def get_medications(self, disease_id: int) -> list:
-        """Get medication recommendations for a disease."""
         return self._medications.get(disease_id, [])
 
     def get_precautions(self, disease_id: int) -> list:
-        """Get precautions for a disease. Common precautions + disease-specific."""
-        common_precautions = [
-            "Wear mask and gloves while spraying",
-            "Do NOT spray near water bodies",
-            "Spray during evening hours (low wind)",
-            "Wait 14 days before harvest",
-            "Drain excess field water",
-            "Remove severely infected plants",
-            "Contact nearest KVK if >30% crop affected",
-        ]
-        return common_precautions
+        """Spray safety advice, only when there is something to spray."""
+        return list(SPRAY_PRECAUTIONS) if self.get_medications(disease_id) else []
 
     def get_prevention_tips(self, disease_id: int) -> list:
-        """Get prevention tips for a disease."""
-        disease = self._diseases.get(disease_id, {})
-        common_tips = [
-            "Use resistant crop varieties",
-            "Balanced fertilization — avoid excess nitrogen",
-            "Proper plant spacing for air circulation",
-            "Crop rotation with non-host crops",
-            "Use certified disease-free seeds",
-        ]
-        return common_tips
+        """Per-disease prevention advice from diseases.json, empty until it is sourced."""
+        return list(self._diseases.get(disease_id, {}).get("prevention", []))
 
-    def get_disease_info(self, disease_id: int) -> dict:
-        """Get full disease information."""
-        disease = self._diseases.get(disease_id, {})
-        disease["medications"] = self.get_medications(disease_id)
-        return disease
 
-    def _get_demo_results(self, district_id: int = 0, season_id: int = 0,
-                          crop_id: int = 0) -> dict:
-        """Return demo results when ML model is not loaded."""
-        return {
-            "predictions": [
-                {
-                    "rank": 1,
-                    "disease_id": 0,
-                    "disease_name": "Rice Blast",
-                    "scientific_name": "Magnaporthe oryzae",
-                    "confidence": 94.2,
-                },
-                {
-                    "rank": 2,
-                    "disease_id": 2,
-                    "disease_name": "Brown Spot",
-                    "scientific_name": "Cochliobolus miyabeanus",
-                    "confidence": 3.8,
-                },
-                {
-                    "rank": 3,
-                    "disease_id": 3,
-                    "disease_name": "Sheath Blight",
-                    "scientific_name": "Rhizoctonia solani",
-                    "confidence": 1.2,
-                },
-            ],
-            "primary_diagnosis": {
-                "rank": 1,
-                "disease_id": 0,
-                "disease_name": "Rice Blast",
-                "scientific_name": "Magnaporthe oryzae",
-                "confidence": 94.2,
-            },
-            "severity": {
-                "level": "Moderate",
-                "level_id": 1,
-                "confidence": 78.5,
-                "distribution": {"Mild": 12.3, "Moderate": 78.5, "Severe": 9.2},
-            },
-            "medications": self.get_medications(0),
-            "precautions": self.get_precautions(0),
-            "prevention_tips": self.get_prevention_tips(0),
-            "disease_info": self._diseases.get(0, {}),
-            "model_info": {"type": "demo", "device": "cpu"},
-        }
+_service = None
+
+
+def get_ml_service() -> MLService:
+    """Process-wide service instance, also used as a FastAPI dependency."""
+    global _service
+    if _service is None:
+        _service = MLService(settings.MODEL_DIR, settings.KNOWLEDGE_BASE_DIR)
+    return _service

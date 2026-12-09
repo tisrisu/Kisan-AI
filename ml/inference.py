@@ -90,7 +90,7 @@ class InferenceEngine:
             return {}
 
     def _load_base_model(self) -> nn.Module:
-        """Load CropDiseaseFusionModel from checkpoint (or random weights in demo mode)."""
+        """Load CropDiseaseFusionModel from the base checkpoint. Fails if it is missing."""
         from ml.models.fusion_model import CropDiseaseFusionModel
 
         model = CropDiseaseFusionModel(
@@ -101,17 +101,13 @@ class InferenceEngine:
         )
 
         checkpoint_path = self.model_dir / "base" / "best_model.pth"
-        if checkpoint_path.exists():
-            logger.info(f"Loading checkpoint: {checkpoint_path}")
-            checkpoint = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
-            state_dict = checkpoint.get("model_state_dict", checkpoint)
-            model.load_state_dict(state_dict, strict=False)
-            logger.info("Checkpoint loaded ✓")
-        else:
-            logger.warning(
-                f"No checkpoint at {checkpoint_path}. "
-                "Running in demo mode with random weights."
-            )
+        if not checkpoint_path.exists():
+            raise FileNotFoundError(f"No model checkpoint at {checkpoint_path}")
+        logger.info(f"Loading checkpoint: {checkpoint_path}")
+        checkpoint = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
+        state_dict = checkpoint.get("model_state_dict", checkpoint)
+        model.load_state_dict(state_dict, strict=True)
+        logger.info("Checkpoint loaded")
 
         model.to(self.device).eval()
         return model
@@ -227,9 +223,7 @@ class InferenceEngine:
             for i in range(3)
         }
 
-        # Detect whether a per-district adapter was used
-        adapter_path = self.model_dir / "lora_adapters" / str(district_id)
-        model_type = "fusion_district_lora" if adapter_path.exists() else "fusion_base"
+        model_type = "fusion_base" if model is self._base_model else "fusion_district_lora"
 
         return {
             "predictions": predictions,

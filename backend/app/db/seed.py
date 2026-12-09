@@ -99,4 +99,4 @@ async def seed_knowledge_base():
             logger.info(f"Seeded {len(crops)} crop varieties")
 
         await session.commit()
-        logger.info("✅ Knowledge base seeding complete!")
+        logger.info("Knowledge base seeded")
