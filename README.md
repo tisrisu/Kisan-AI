@@ -1,131 +1,119 @@
 # KisanAI
 
-Crop disease diagnosis for Indian farmers. A farmer uploads a leaf photo, describes the symptoms in their own language, and the model predicts the disease and how severe it is. The model also uses the district, season and crop, and each district can get its own small LoRA adapter once enough local data comes in.
+Crop disease checks for farmers in India. A farmer picks a crop, district and season, takes a photo of a leaf, and gets the most likely disease, how sure the model is, what to do about it and how to prevent it next season. The app works in English, Hindi, Telugu and Tamil.
 
 ## Status
-This is a work in progress. The model, backend and frontend code are all here, but the full flow doesn't run end to end yet and some parts will break midway. The trained base checkpoint (`models/base/best_model.pth`) is not in the repo. Version 1 covers rice, wheat and potato (12 classes). The work plan, by phase, is in `docs/PLAN.md`.
 
----
+Work in progress. It runs end to end on a local machine, but it is not ready for farmers yet:
 
-## Architecture
+- The model has only been tested on images from public datasets, not on photos from Indian farms. See `docs/results/README.md`.
+- The treatment advice is drafted from the NIPHM IPM packages and still needs sign-off from a plant pathologist (`data/knowledge_base/REVIEW.md`).
+- The trained weights (`models/base/best_model.pth`) are not in the repo.
+- Docker files and deployment are not written yet.
+
+The plan, by phase, is in `docs/PLAN.md`.
+
+## What v1 covers
+
+Three crops, 12 classes, leaf photos only:
+
+| Crop | Classes |
+|---|---|
+| Rice | blast, bacterial leaf blight, brown spot, sheath blight, tungro, healthy |
+| Wheat | yellow (stripe) rust, brown (leaf) rust, healthy |
+| Potato | early blight, late blight, healthy |
+
+The model is an EfficientNet-B0 image classifier at 224 px. Its prediction is limited to the classes of the crop the farmer picked. When the top answer is below 70% confidence, the results page warns that the answer is not certain and asks for another photo. On the held-out test split it gets 98.1% right (rice 97.3%, wheat 97.2%, potato 99.1%); that number is optimistic for the reasons given in `docs/results/README.md`.
+
+Symptom text, district and season are stored with each check but not used by the model yet.
+
+## How a check works
+
+1. The diagnose page (`frontend/src/app/diagnose/page.js`) shrinks the photo in the browser and posts it to `POST /api/v1/diagnose` with the crop, district, season and optional symptom text.
+2. The backend (`backend/app/api/routes/diagnosis.py`) saves the photo, runs the model through `MLService`, adds names, treatments and prevention tips from `data/knowledge_base/`, and stores the check.
+3. The results page (`/results/<id>`) loads the check with `GET /api/v1/diagnoses/<id>` and asks the farmer whether the answer was right. That answer is saved with `POST /api/v1/feedback`.
+4. Past checks are listed on `/history`. Without an account they are tied to a random id kept in the browser. With an account they are tied to the farmer.
+
+If no trained model is found, `/diagnose` returns 503 and the page says the service is not ready. It does not make up a result.
+
+## Accounts
+
+Optional. A farmer signs up with a mobile number and a 4-digit PIN; no SMS is sent. The account page shows the profile (name, village, district, main crop), a summary of past checks, and sign out. Five wrong PINs in a row lock the account for 15 minutes. PINs are stored as salted PBKDF2 hashes and sessions as hashed tokens.
+
+## Repo layout
 
 ```
-Leaf Photo (380×380)   ──► EfficientNet-B4  → 1792-dim embedding ─┐
-Symptom Text (HI/TA/TE/EN) ──► mBERT        →  256-dim embedding ─┤─► Fusion → Disease + Severity
-District / Season / Crop ──► Embeddings     →   64-dim embedding ─┘
+backend/            FastAPI app, async SQLAlchemy, SQLite by default
+  app/api/routes/   auth, diagnosis, feedback, history and lookup endpoints
+  app/services/     model loading and inference, PIN and session helpers
+  tests/            pytest suite (stub model, temp database)
+frontend/           Next.js 15 app router, plain JavaScript and CSS
+  src/app/          home, diagnose, results, history, account, about
+  src/lib/          API client and translations
+ml/                 data prep, training, evaluation, inference
+data/knowledge_base/  diseases, treatments, crops and districts (JSON)
+docs/               plan and model test results
 ```
 
-**Two output heads:**
-- Disease classification (12 classes: rice, wheat, potato)
-- Severity grading (Mild / Moderate / Severe)
+## Running it locally
 
-**Per-district adaptation:**  
-When a district collects 50+ verified submissions, LoRA adapters are auto-trained on local data and injected at inference time - without retraining the full model.
-
----
-
-## Repo Structure
+Needs Python 3.13 and Node 20 or newer. From the repo root:
 
 ```
-Kisan-AI/
-├── backend/          FastAPI app (API + DB + services)
-│   ├── app/
-│   │   ├── api/routes/   diagnosis.py, feedback.py, history.py
-│   │   ├── db/           SQLAlchemy models + seed
-│   │   ├── services/     ml_service.py (orchestrates inference)
-│   │   └── main.py
-│   └── requirements.txt
-├── frontend/         Next.js 15 app (App Router, Tailwind v4)
-│   └── src/app/      page.js, diagnose/, results/, dashboard/
-├── ml/               Model definitions, training, inference
-│   ├── models/       fusion_model.py (EfficientNet-B4 + mBERT)
-│   ├── inference.py  InferenceEngine (loads base + LoRA adapters)
-│   ├── train.py      Full training pipeline with Focal Loss + AMP
-│   └── finetune.py   Per-district fine-tuning
-├── models/
-│   ├── base/         best_model.pth (trained checkpoint - git-ignored)
-│   └── lora_adapters/  Per-district LoRA adapters
-│       └── adapter_config.json
-├── data/
-│   ├── knowledge_base/  diseases.json, medications.json, districts.json
-│   └── uploads/         Farmer-submitted images (git-ignored)
-├── docker-compose.yml
-├── .env.example
-└── test_inference.py
-```
-
----
-
-## Quick Start
-
-### Local development (no Docker)
-
-```bash
-# 1. Clone
-git clone https://github.com/tisrisu/Kisan-AI.git
-cd Kisan-AI
-
-# 2. Backend
+python -m venv .venv
+.venv\Scripts\activate            # or: source .venv/bin/activate
 pip install -r backend/requirements.txt
-pip install -r ml/requirements.txt          # heavy - skip for demo mode
-cd backend && uvicorn app.main:app --reload --port 8000
-
-# 3. Frontend (new terminal)
-cd frontend && npm install && npm run dev   # → http://localhost:3000
-
-# 4. Smoke-test inference
-python test_inference.py
+pip install -r ml/requirements.txt
 ```
 
-### Docker
+Put the trained checkpoint at `models/base/best_model.pth` (see Training), then start the two servers in separate terminals:
 
-Not working yet. `docker-compose.yml` refers to Dockerfiles that have not been written. See Phase 5 in `docs/PLAN.md`.
+```
+cd backend && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+cd frontend && npm install && npm run dev
+```
 
----
+Open http://localhost:3000. API docs are at http://localhost:8000/docs. To try it from a phone on the same Wi-Fi, open `http://<your PC's address>:3000`; the frontend calls the API on the same host at port 8000.
+
+The database (`backend/kisanai.db`) is created and filled from `data/knowledge_base/` on first start. Edits to the JSON files only show up after deleting the database.
+
+On Windows, set `PYTHONIOENCODING=utf-8` before printing knowledge base text in a console, or the Indic scripts fail to print.
+
+## Tests and checks
+
+```
+cd backend && python -m pytest -q
+cd frontend && npm run lint
+```
+
+The backend tests use a stub model and a temporary database, so they do not need the weights. There are no frontend tests yet.
 
 ## Training
 
-```bash
-# 1. Prepare dataset JSON (see ml/train.py for format)
-# 2. Run training
-python -m ml.train
+The datasets, their licences and the class list are in `docs/PLAN.md`. Download them into `data/raw/<dataset>/` as described in `ml/datasets.json`, then:
 
-# Output: models/base/best_model.pth
+```
+python -m ml.prepare_data     # builds train/val/test manifests in data/manifests/
+python -m ml.train            # writes models/base/best_model.pth
+python -m ml.evaluate         # writes eval_*.json next to the checkpoint
 ```
 
-### Per-district fine-tuning
+Training on a 6 GB laptop GPU takes about an hour. Copy the eval files to `docs/results/` when a new model replaces the old one.
 
-Not wired up. `ml/finetune.py` has no command-line entry point and nothing triggers it yet. It is planned for after the base model is trained (Phase 4 in `docs/PLAN.md`).
+## API
 
----
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/api/v1/diagnose` | Run a check (multipart: `image`, `crop_variety_id`, `district_id`, `season`, `symptom_text`, `device_id`) |
+| GET | `/api/v1/diagnoses/{id}` | One saved check |
+| POST | `/api/v1/feedback` | Was the answer right, and if not, what was it |
+| GET | `/api/v1/history` | Past checks for an account or a `device_id` |
+| GET | `/api/v1/crops`, `/districts`, `/diseases` | Lookup lists |
+| POST | `/api/v1/auth/register`, `/auth/login`, `/auth/logout` | Accounts |
+| GET, PUT | `/api/v1/me` | Profile |
+| GET | `/api/v1/me/summary` | Check counts for the account page |
+| GET | `/api/v1/health` | Whether the model is loaded |
 
-## API Reference
+## Data sources
 
-Interactive docs at **http://localhost:8000/docs**
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/v1/diagnose` | Upload leaf photo → get diagnosis |
-| `POST` | `/api/v1/feedback` | Submit farmer feedback on diagnosis |
-| `GET`  | `/api/v1/history/{farmer_id}`  | Fetch past diagnoses |
-
-**Diagnose request (multipart/form-data):**
-```
-image          : file     (JPG/PNG, max 10 MB)
-symptom_text   : string   e.g. "Patti pe bhure daag" (any language)
-district_id    : int      (0–99)
-season         : string   kharif | rabi | zaid
-crop_variety_id: int
-```
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| ML    | PyTorch · EfficientNet-B4 · mBERT · PEFT/LoRA |
-| API   | FastAPI · SQLAlchemy (async) · SQLite / PostgreSQL |
-| UI    | Next.js 15 · React 19 · Tailwind CSS v4 |
-| Infra | Docker Compose · PostgreSQL · Redis · MinIO |
-
+Training images: Mendeley Data rice and wheat sets from Bangladesh, Ethiopia and India, the John Innes Centre wheat set, and the Tanzania potato set (all CC BY 4.0, listed in `docs/PLAN.md` and on the About page). Treatments: NIPHM IPM packages and TNAU crop protection pages.
