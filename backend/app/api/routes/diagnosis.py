@@ -18,8 +18,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.db.database import get_db
-from app.models.models import Diagnosis, Submission
+from app.models.models import Diagnosis, Farmer, Submission
 from app.schemas.schemas import DiagnoseResponse, MedicationItem, PredictionItem, SeverityInfo
+from app.services.auth import optional_farmer
 from app.services.ml_service import MLService, ModelUnavailable, get_ml_service
 
 logger = logging.getLogger(__name__)
@@ -85,8 +86,8 @@ async def diagnose(
     district_id: int = Form(default=0, description="District ID"),
     season: str = Form(default="kharif", description="Season: kharif/rabi/zaid"),
     symptom_text: str = Form(default="", description="Symptom description (any language)"),
-    farmer_id: int = Form(default=None, description="Farmer ID (optional)"),
     device_id: Optional[str] = Form(default=None, max_length=64, description="Anonymous browser id"),
+    farmer: Optional[Farmer] = Depends(optional_farmer),
     db: AsyncSession = Depends(get_db),
     ml: MLService = Depends(get_ml_service),
 ):
@@ -128,7 +129,7 @@ async def diagnose(
 
     try:
         submission = Submission(
-            farmer_id=farmer_id,
+            farmer_id=farmer.id if farmer else None,
             device_id=device_id,
             image_path=f"uploads/{image_filename}",
             crop_variety_id=crop_variety_id or None,

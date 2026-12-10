@@ -47,12 +47,28 @@ class Farmer(Base):
     phone = Column(String(15), unique=True, nullable=True)
     name = Column(String(100), nullable=True)
     district_id = Column(Integer, ForeignKey("districts.id"), nullable=True)
+    village = Column(String(100), nullable=True)
+    crop_variety_id = Column(Integer, ForeignKey("crop_varieties.id"), nullable=True)
+    # "salt$hash" in hex, from app.services.auth.hash_pin
+    pin_hash = Column(String(200), nullable=True)
+    failed_logins = Column(Integer, default=0)
+    locked_until = Column(DateTime, nullable=True)
     language_pref = Column(String(10), default="en")
     created_at = Column(DateTime, default=utcnow)
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
 
     submissions = relationship("Submission", back_populates="farmer")
     district = relationship("District", back_populates="farmers")
+
+
+class FarmerSession(Base):
+    """One signed-in browser. Only a hash of the token is stored."""
+    __tablename__ = "farmer_sessions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    farmer_id = Column(Integer, ForeignKey("farmers.id"), nullable=False, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False)
+    created_at = Column(DateTime, default=utcnow)
 
 
 # ────────────────────────────────────────────

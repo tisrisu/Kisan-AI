@@ -105,6 +105,51 @@ class FeedbackResponse(BaseModel):
 
 
 # ────────────────────────────────────────────
+# Accounts
+# ────────────────────────────────────────────
+
+PHONE = r"^[6-9]\d{9}$"  # Indian mobile number without +91
+PIN = r"^\d{4}$"
+
+
+class ProfileFields(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    village: Optional[str] = Field(default=None, max_length=100)
+    district_id: Optional[int] = None
+    crop_variety_id: Optional[int] = None
+
+
+class RegisterRequest(ProfileFields):
+    phone: str = Field(pattern=PHONE)
+    pin: str = Field(pattern=PIN)
+
+
+class LoginRequest(BaseModel):
+    phone: str = Field(pattern=PHONE)
+    pin: str = Field(pattern=PIN)
+
+
+class FarmerProfile(ProfileFields):
+    id: int
+    phone: str
+    district_name: Optional[str] = None
+    crop_name: Optional[str] = None
+    created_at: datetime
+
+
+class AuthResponse(BaseModel):
+    token: str
+    farmer: FarmerProfile
+
+
+class CheckSummary(BaseModel):
+    total_checks: int
+    confirmed_right: int
+    marked_wrong: int
+    last_check_at: Optional[datetime] = None
+
+
+# ────────────────────────────────────────────
 # History
 # ────────────────────────────────────────────
 

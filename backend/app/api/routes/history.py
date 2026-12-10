@@ -4,6 +4,7 @@ KisanAI — History & Reference Data API Routes
 
 import logging
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,8 +13,9 @@ from sqlalchemy import select, func, desc
 from app.db.database import get_db
 from app.models.models import (
     Submission, Diagnosis, Disease, Medication, District,
-    CropVariety, Feedback
+    CropVariety, Farmer, Feedback
 )
+from app.services.auth import optional_farmer
 from app.schemas.schemas import (
     HistoryItem, HistoryResponse, DistrictItem, CropItem,
     DiseaseItem, DiseaseDetailResponse, MedicationItem, HealthResponse
@@ -31,18 +33,23 @@ router = APIRouter()
 
 @router.get("/history", response_model=HistoryResponse)
 async def get_history(
-    device_id: str = Query(..., min_length=8, max_length=64),
+    device_id: Optional[str] = Query(default=None, min_length=8, max_length=64),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=20, ge=1, le=100),
+    farmer: Optional[Farmer] = Depends(optional_farmer),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get past diagnoses made from one browser."""
+    """Past diagnoses of the signed-in farmer, or else of one browser."""
+    if farmer:
+        owner = Submission.farmer_id == farmer.id
+    elif device_id:
+        owner = Submission.device_id == device_id
+    else:
+        raise HTTPException(status_code=422, detail="device_id is needed when not signed in.")
     offset = (page - 1) * per_page
 
     # Count total
-    count_q = select(func.count()).select_from(Submission).where(
-        Submission.device_id == device_id
-    )
+    count_q = select(func.count()).select_from(Submission).where(owner)
     total_result = await db.execute(count_q)
     total = total_result.scalar() or 0
 
@@ -55,7 +62,7 @@ async def get_history(
         .outerjoin(Diagnosis, Diagnosis.submission_id == Submission.id)
         .outerjoin(CropVariety, CropVariety.id == Submission.crop_variety_id)
         .outerjoin(District, District.id == Submission.district_id)
-        .where(Submission.device_id == device_id)
+        .where(owner)
         .order_by(desc(Submission.created_at))
         .offset(offset)
         .limit(per_page)

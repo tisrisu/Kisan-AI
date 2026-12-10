@@ -19,7 +19,7 @@ from app.config import settings
 from app.db.database import init_db
 from app.db.seed import seed_knowledge_base
 from app.services.ml_service import ModelUnavailable, get_ml_service
-from app.api.routes import diagnosis, feedback, history
+from app.api.routes import auth, diagnosis, feedback, history
 
 logging.basicConfig(
     level=logging.INFO,
@@ -70,6 +70,7 @@ app.add_middleware(
 app.include_router(diagnosis.router, prefix=settings.API_PREFIX, tags=["Diagnosis"])
 app.include_router(feedback.router, prefix=settings.API_PREFIX, tags=["Feedback"])
 app.include_router(history.router, prefix=settings.API_PREFIX, tags=["History & Data"])
+app.include_router(auth.router, prefix=settings.API_PREFIX, tags=["Accounts"])
 
 
 @app.get("/")

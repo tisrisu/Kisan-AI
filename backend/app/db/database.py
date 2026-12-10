@@ -3,6 +3,7 @@ KisanAI — Database Connection and Session Management
 Configured for SQLite (local dev) with async support.
 """
 
+from sqlalchemy import inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from app.config import settings
@@ -39,7 +40,22 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
+def _add_missing_columns(conn):
+    """create_all does not add new columns to a table that already exists.
+    Add any nullable column the models have and the database lacks."""
+    inspector = inspect(conn)
+    for table in Base.metadata.sorted_tables:
+        if not inspector.has_table(table.name):
+            continue
+        present = {c["name"] for c in inspector.get_columns(table.name)}
+        for column in table.columns:
+            if column.name not in present and column.nullable:
+                col_type = column.type.compile(conn.dialect)
+                conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {col_type}'))
+
+
 async def init_db():
-    """Create all tables."""
+    """Create all tables, and add columns added to the models since."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_add_missing_columns)
