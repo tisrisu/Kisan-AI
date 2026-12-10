@@ -6,15 +6,37 @@
  * Uses i18n and responsive diagnose-grid class.
  */
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import api, { DEMO_DISTRICTS, DEMO_CROPS, DEMO_RESULT } from "@/lib/api";
+import api, { V1_CROPS, getDeviceId } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
+import { errorText } from "@/lib/errors";
+
+// The model sees 224px, so a long side of 1024 keeps enough detail and cuts the upload on mobile data.
+async function shrinkPhoto(file, maxSide = 1024) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  if (!blob) throw new Error("encode failed");
+  return new File([blob], "leaf.jpg", { type: "image/jpeg" });
+}
+
+function groupBy(items, key) {
+  return items.reduce((acc, item) => {
+    (acc[item[key]] ||= []).push(item);
+    return acc;
+  }, {});
+}
 
 export default function DiagnosePage() {
   const router = useRouter();
   const fileInputRef = useRef(null);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -25,39 +47,51 @@ export default function DiagnosePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [crops, setCrops] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [optionsState, setOptionsState] = useState("loading");
+  const [error, setError] = useState(null);
 
-  // Handle image selection
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        alert("Image too large. Maximum size is 10MB.");
-        return;
-      }
-      setImage(file);
+  const loadOptions = () => {
+    setOptionsState("loading");
+    Promise.all([api.getCrops(), api.getDistricts()])
+      .then(([cropList, districtList]) => {
+        setCrops(cropList.filter((c) => V1_CROPS.includes(c.category)));
+        setDistricts(districtList);
+        setOptionsState("ready");
+      })
+      .catch((e) => {
+        setError(e);
+        setOptionsState("failed");
+      });
+  };
+
+  useEffect(loadOptions, []);
+
+  const pickFile = async (file) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    setError(null);
+    try {
+      const small = await shrinkPhoto(file);
+      setImage(small);
       const reader = new FileReader();
       reader.onload = (e) => setImagePreview(e.target.result);
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(small);
+    } catch {
+      setError(new Error(t("err_bad_photo")));
     }
   };
 
-  // Handle drag & drop
   const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file && (file.type === "image/jpeg" || file.type === "image/png")) {
-      setImage(file);
-      const reader = new FileReader();
-      reader.onload = (e) => setImagePreview(e.target.result);
-      reader.readAsDataURL(file);
-    }
+    pickFile(e.dataTransfer.files?.[0]);
   };
 
   // Voice input using Web Speech API
   const handleVoiceInput = () => {
     if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
-      alert("Voice input is not supported in this browser. Please use Chrome.");
+      setError(new Error(t("err_no_voice")));
       return;
     }
 
@@ -65,7 +99,7 @@ export default function DiagnosePage() {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = "hi-IN"; // Hindi by default, multilingual
+    recognition.lang = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN" }[lang] || "hi-IN";
 
     recognition.onstart = () => setIsRecording(true);
     recognition.onend = () => setIsRecording(false);
@@ -86,45 +120,31 @@ export default function DiagnosePage() {
     }
   };
 
-  // Submit diagnosis
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!image) {
-      alert("Please upload a leaf photo first.");
-      return;
-    }
+    if (!image || !cropVarietyId) return;
 
     setIsLoading(true);
-
+    setError(null);
     try {
       const formData = new FormData();
       formData.append("image", image);
-      formData.append("crop_variety_id", cropVarietyId || "0");
+      formData.append("crop_variety_id", cropVarietyId);
       formData.append("district_id", districtId || "0");
       formData.append("season", season);
       formData.append("symptom_text", symptomText);
+      formData.append("device_id", getDeviceId());
 
       const result = await api.diagnose(formData);
-
-      if (result) {
-        // Store result and navigate to results page
-        sessionStorage.setItem("diagnosis_result", JSON.stringify(result));
-        sessionStorage.setItem("uploaded_image", imagePreview);
-        router.push(`/results/${result.diagnosis_id || "demo"}`);
-      } else {
-        // Use demo data when API is offline
-        sessionStorage.setItem("diagnosis_result", JSON.stringify(DEMO_RESULT));
-        sessionStorage.setItem("uploaded_image", imagePreview);
-        router.push("/results/demo");
+      // The server does not serve uploaded photos back, so keep this one for the results page.
+      try {
+        sessionStorage.setItem(`photo_${result.diagnosis_id}`, imagePreview);
+      } catch {
+        // Storage full: the results page shows no photo.
       }
-    } catch (error) {
-      console.error("Diagnosis failed:", error);
-      // Fallback to demo
-      sessionStorage.setItem("diagnosis_result", JSON.stringify(DEMO_RESULT));
-      sessionStorage.setItem("uploaded_image", imagePreview);
-      router.push("/results/demo");
-    } finally {
+      router.push(`/results/${result.diagnosis_id}`);
+    } catch (err) {
+      setError(err);
       setIsLoading(false);
     }
   };
@@ -155,8 +175,8 @@ export default function DiagnosePage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png"
-                onChange={handleImageChange}
+                accept="image/*"
+                onChange={(e) => pickFile(e.target.files?.[0])}
                 style={{ display: "none" }}
                 id="image-upload"
               />
@@ -169,7 +189,7 @@ export default function DiagnosePage() {
                     className="upload-preview"
                   />
                   <p style={{ marginTop: "var(--space-md)", color: "var(--accent-green)", fontSize: "var(--font-size-sm)", fontWeight: 600 }}>
-                    ✓ Image uploaded — click to change
+                    {t("photo_ready")}
                   </p>
                 </div>
               ) : (
@@ -198,19 +218,15 @@ export default function DiagnosePage() {
                 className="form-select"
                 value={cropVarietyId}
                 onChange={(e) => setCropVarietyId(e.target.value)}
+                disabled={optionsState !== "ready"}
+                required
               >
                 <option value="">{t("crop_placeholder")}</option>
-                {Object.entries(
-                  DEMO_CROPS.reduce((acc, crop) => {
-                    if (!acc[crop.category]) acc[crop.category] = [];
-                    acc[crop.category].push(crop);
-                    return acc;
-                  }, {})
-                ).map(([category, crops]) => (
-                  <optgroup key={category} label={category}>
-                    {crops.map((crop) => (
+                {Object.entries(groupBy(crops, "category")).map(([category, group]) => (
+                  <optgroup key={category} label={t(`crop_${category.toLowerCase()}`)}>
+                    {group.map((crop) => (
                       <option key={crop.id} value={crop.id}>
-                        {crop.name}
+                        {crop.translations?.[lang] || crop.name}
                       </option>
                     ))}
                   </optgroup>
@@ -226,17 +242,12 @@ export default function DiagnosePage() {
                 className="form-select"
                 value={districtId}
                 onChange={(e) => setDistrictId(e.target.value)}
+                disabled={optionsState !== "ready"}
               >
                 <option value="">{t("district_placeholder")}</option>
-                {Object.entries(
-                  DEMO_DISTRICTS.reduce((acc, d) => {
-                    if (!acc[d.state]) acc[d.state] = [];
-                    acc[d.state].push(d);
-                    return acc;
-                  }, {})
-                ).map(([state, districts]) => (
+                {Object.entries(groupBy(districts, "state")).map(([state, group]) => (
                   <optgroup key={state} label={state}>
-                    {districts.map((d) => (
+                    {group.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.name}
                       </option>
@@ -275,7 +286,7 @@ export default function DiagnosePage() {
               <label className="form-label" htmlFor="symptoms">
                 {t("symptoms")}
                 <span style={{ color: "var(--text-muted)", fontWeight: 400, marginLeft: 8 }}>
-                  (any language)
+                  {t("any_language")}
                 </span>
               </label>
               <div style={{ display: "flex", gap: "var(--space-sm)", alignItems: "flex-start" }}>
@@ -292,6 +303,7 @@ export default function DiagnosePage() {
                   className={`voice-btn ${isRecording ? "recording" : ""}`}
                   onClick={handleVoiceInput}
                   title={t("voice_input")}
+                  aria-label={t("voice_input")}
                   id="voice-input-btn"
                 >
                   🎤
@@ -299,17 +311,33 @@ export default function DiagnosePage() {
               </div>
               {isRecording && (
                 <p style={{ color: "var(--accent-coral)", fontSize: "var(--font-size-xs)", marginTop: 4, animation: "pulse 1s ease-in-out infinite" }}>
-                  🔴 Recording... speak your symptoms
+                  {t("recording")}
                 </p>
               )}
             </div>
+
+            {error && (
+              <div className="card card-accent-coral" role="alert" style={{ marginBottom: "var(--space-md)" }}>
+                <p>{errorText(error, t)}</p>
+                {optionsState === "failed" && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ marginTop: "var(--space-sm)" }}
+                    onClick={() => { setError(null); loadOptions(); }}
+                  >
+                    {t("retry")}
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Submit */}
             <button
               type="submit"
               className="btn btn-primary btn-lg glow-pulse"
               style={{ width: "100%" }}
-              disabled={isLoading || !image}
+              disabled={isLoading || !image || !cropVarietyId}
               id="submit-diagnosis"
             >
               {isLoading ? (
@@ -322,9 +350,9 @@ export default function DiagnosePage() {
               )}
             </button>
 
-            {!image && (
+            {(!image || !cropVarietyId) && (
               <p style={{ color: "var(--text-muted)", fontSize: "var(--font-size-xs)", textAlign: "center", marginTop: "var(--space-sm)" }}>
-                Please upload a leaf photo to continue
+                {t(!image ? "need_photo" : "need_crop")}
               </p>
             )}
           </div>

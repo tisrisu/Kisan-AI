@@ -4,145 +4,79 @@
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+// The crops the v1 model was trained on. Other crops in the database are hidden.
+export const V1_CROPS = ["Rice", "Wheat", "Potato"];
+
+/** status 0 means the server could not be reached at all. */
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
 class ApiClient {
   async request(endpoint, options = {}) {
-    const url = `${API_BASE}${endpoint}`;
-    const config = {
-      ...options,
-      headers: {
-        ...options.headers,
-      },
-    };
-
-    // Don't set Content-Type for FormData (browser does it automatically with boundary)
+    const config = { ...options, headers: { ...options.headers } };
+    // FormData sets its own Content-Type with the boundary.
     if (!(options.body instanceof FormData)) {
       config.headers["Content-Type"] = "application/json";
     }
 
+    let response;
     try {
-      const response = await fetch(url, config);
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ detail: response.statusText }));
-        throw new Error(error.detail || `API Error: ${response.status}`);
-      }
-      return await response.json();
-    } catch (error) {
-      if (error.name === "TypeError" && error.message === "Failed to fetch") {
-        // API not reachable — return demo data
-        console.warn("API not reachable, using demo mode");
-        return null;
-      }
-      throw error;
+      response = await fetch(`${API_BASE}${endpoint}`, config);
+    } catch {
+      throw new ApiError("Cannot reach the server.", 0);
     }
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      const detail = typeof error.detail === "string" ? error.detail : `Request failed (${response.status}).`;
+      throw new ApiError(detail, response.status);
+    }
+    return response.json();
   }
 
-  // ─── Diagnosis ───
-  async diagnose(formData) {
-    return this.request("/diagnose", {
-      method: "POST",
-      body: formData,
-    });
+  diagnose(formData) {
+    return this.request("/diagnose", { method: "POST", body: formData });
   }
 
-  // ─── Feedback ───
-  async submitFeedback(data) {
-    return this.request("/feedback", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  getDiagnosis(diagnosisId) {
+    return this.request(`/diagnoses/${encodeURIComponent(diagnosisId)}`);
   }
 
-  // ─── History ───
-  async getHistory(farmerId, page = 1, perPage = 20) {
-    return this.request(`/history/${farmerId}?page=${page}&per_page=${perPage}`);
+  submitFeedback(data) {
+    return this.request("/feedback", { method: "POST", body: JSON.stringify(data) });
   }
 
-  // ─── Reference Data ───
-  async getDistricts() {
+  getHistory(deviceId, page = 1, perPage = 20) {
+    const params = new URLSearchParams({ device_id: deviceId, page, per_page: perPage });
+    return this.request(`/history?${params}`);
+  }
+
+  getDistricts() {
     return this.request("/districts");
   }
 
-  async getCrops(category = null) {
-    const params = category ? `?category=${category}` : "";
-    return this.request(`/crops${params}`);
+  getCrops() {
+    return this.request("/crops");
   }
 
-  async getDiseaseDetail(diseaseId) {
-    return this.request(`/diseases/${diseaseId}`);
-  }
-
-  // ─── Health ───
-  async healthCheck() {
-    return this.request("/health");
+  getDiseases() {
+    return this.request("/diseases");
   }
 }
 
 const api = new ApiClient();
 export default api;
 
-// Demo data for when API is not available
-export const DEMO_DISTRICTS = [
-  { id: 1, name: "Guntur", state: "Andhra Pradesh", code: "AP-GNT", major_crops: ["Chili", "Cotton", "Rice"] },
-  { id: 2, name: "Krishna", state: "Andhra Pradesh", code: "AP-KRI", major_crops: ["Rice", "Cotton"] },
-  { id: 6, name: "Thanjavur", state: "Tamil Nadu", code: "TN-TNJ", major_crops: ["Rice", "Sugarcane"] },
-  { id: 7, name: "Coimbatore", state: "Tamil Nadu", code: "TN-CBE", major_crops: ["Cotton", "Coconut"] },
-  { id: 10, name: "Karimnagar", state: "Telangana", code: "TS-KMN", major_crops: ["Rice", "Cotton"] },
-  { id: 13, name: "Ludhiana", state: "Punjab", code: "PB-LDH", major_crops: ["Wheat", "Rice"] },
-  { id: 16, name: "Lucknow", state: "Uttar Pradesh", code: "UP-LKO", major_crops: ["Wheat", "Rice"] },
-  { id: 19, name: "Nashik", state: "Maharashtra", code: "MH-NSK", major_crops: ["Grapes", "Onion"] },
-];
-
-export const DEMO_CROPS = [
-  { id: 1, name: "IR-64", category: "Rice" },
-  { id: 2, name: "Pusa Basmati", category: "Rice" },
-  { id: 3, name: "Samba Mahsuri", category: "Rice" },
-  { id: 6, name: "BT Cotton", category: "Cotton" },
-  { id: 9, name: "Teja", category: "Chili" },
-  { id: 12, name: "HD-2967", category: "Wheat" },
-  { id: 15, name: "Pusa Ruby", category: "Tomato" },
-  { id: 17, name: "Kufri Jyoti", category: "Potato" },
-  { id: 19, name: "DHM-117", category: "Corn" },
-];
-
-export const DEMO_RESULT = {
-  submission_id: 1,
-  diagnosis_id: 1,
-  disease_name: "Rice Blast",
-  scientific_name: "Magnaporthe oryzae",
-  confidence: 94.2,
-  severity: {
-    level: "Moderate",
-    level_id: 1,
-    confidence: 78.5,
-    distribution: { Mild: 12.3, Moderate: 78.5, Severe: 9.2 },
-  },
-  predictions: [
-    { rank: 1, disease_id: 0, disease_name: "Rice Blast", scientific_name: "Magnaporthe oryzae", confidence: 94.2 },
-    { rank: 2, disease_id: 2, disease_name: "Brown Spot", scientific_name: "Cochliobolus miyabeanus", confidence: 3.8 },
-    { rank: 3, disease_id: 3, disease_name: "Sheath Blight", scientific_name: "Rhizoctonia solani", confidence: 1.2 },
-  ],
-  medications: [
-    { id: 1, name: "Tricyclazole 75% WP", dosage: "0.6g per liter of water" },
-    { id: 2, name: "Isoprothiolane 40% EC", dosage: "1.5ml per liter of water" },
-    { id: 3, name: "Carbendazim 50% WP", dosage: "1g per liter of water" },
-  ],
-  precautions: [
-    "Wear mask and gloves while spraying",
-    "Do NOT spray near water bodies",
-    "Spray during evening hours (low wind)",
-    "Wait 14 days before harvest",
-    "Drain excess field water",
-    "Remove severely infected plants",
-    "Contact nearest KVK if >30% crop affected",
-  ],
-  prevention_tips: [
-    "Use resistant varieties (Tetep, Zenith)",
-    "Balanced fertilization — avoid excess nitrogen",
-    "Proper plant spacing for air circulation",
-    "Crop rotation with non-host crops",
-    "Use certified disease-free seeds",
-  ],
-  model_type: "demo",
-  translations: { hi: "चावल का ब्लास्ट", te: "వరి బ్లాస్ట్", ta: "நெல் பிளாஸ்ட்" },
-  created_at: new Date().toISOString(),
-};
+/** Anonymous id kept in this browser so history can be listed without an account. */
+export function getDeviceId() {
+  let id = localStorage.getItem("kisanai_device_id");
+  if (!id) {
+    // getRandomValues, not randomUUID: the latter is missing on plain http, e.g. a phone on the LAN.
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("kisanai_device_id", id);
+  }
+  return id;
+}
