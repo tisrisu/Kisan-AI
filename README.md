@@ -98,6 +98,7 @@ The datasets, their licences and the class list are in `docs/PLAN.md`. Download 
 python -m ml.prepare_data     # builds train/val/test manifests in data/manifests/
 python -m ml.train            # writes models/base/best_model.pth
 python -m ml.evaluate         # writes eval_*.json next to the checkpoint
+python -m ml.export_feedback  # verified feedback photos -> data/manifests/feedback.json
 ```
 
 Training on a 6 GB laptop GPU takes about an hour. Copy the eval files to `docs/results/` when a new model replaces the old one.

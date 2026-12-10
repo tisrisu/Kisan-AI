@@ -1,8 +1,9 @@
+import json
 import subprocess
 import sys
 from pathlib import Path
 
-from conftest import StubEngine
+from conftest import StubEngine, settings
 from test_api import API, post_diagnose
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -43,3 +44,12 @@ def test_review_verify_and_reject(client, use_engine, leaf_jpeg):
     listed = review("list").stdout
     assert f"#{a} " not in listed and f"#{b} " not in listed
     assert district_count(client) == before + 1
+
+    # Only the verified one is exported, with the reviewer's label.
+    out = Path(settings.UPLOAD_DIR).parent / "feedback.json"
+    run = subprocess.run([sys.executable, "-m", "ml.export_feedback", "--out", str(out)],
+                         cwd=BACKEND.parent, capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0, run.stderr
+    entries = json.loads(out.read_text(encoding="utf-8"))
+    assert [e["label"] for e in entries] == [1]
+    assert (BACKEND.parent / entries[0]["path"]).is_file()
