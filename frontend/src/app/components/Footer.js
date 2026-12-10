@@ -1,38 +1,13 @@
-/**
- * KisanAI — Footer Component
- * Server-friendly footer with navigation links.
- */
+"use client";
 
-import Link from "next/link";
+import { useLanguage } from "@/lib/LanguageProvider";
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="footer">
-      <div className="footer-grid">
-        <div className="footer-brand">
-          <Link href="/" className="navbar-brand" style={{ marginBottom: "8px" }}>
-            <span className="brand-icon">🌿</span>
-            <span className="brand-text">KisanAI</span>
-          </Link>
-          <p>
-            AI-powered crop disease diagnosis for Indian farmers. Multi-modal
-            fusion with per-district fine-tuning.
-          </p>
-        </div>
-
-        <div>
-          <h4 className="footer-heading">Platform</h4>
-          <ul className="footer-links">
-            <li><Link href="/diagnose">Diagnose</Link></li>
-            <li><Link href="/history">History</Link></li>
-            <li><Link href="/about">About</Link></li>
-          </ul>
-        </div>
-
-      </div>
-
-      <div className="footer-bottom">
-        <p>© 2024 KisanAI. Built for India&apos;s farmers. All open-source • Python-first • GPU-optimized</p>
+      <div className="wrap">
+        <p>{t("footer_note")}</p>
       </div>
     </footer>
   );

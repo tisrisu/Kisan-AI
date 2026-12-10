@@ -4,29 +4,24 @@ import Footer from "./components/Footer";
 import { LanguageProvider } from "@/lib/LanguageProvider";
 
 export const metadata = {
-  title: "KisanAI — AI-Powered Crop Disease Diagnosis",
+  title: "KisanAI – crop disease check",
   description:
-    "Upload a leaf photo and get instant AI-powered disease diagnosis with treatment recommendations. Multi-modal fusion AI that learns your district's fields.",
-  keywords: "crop disease, AI diagnosis, agriculture, farming, India, KisanAI",
-  openGraph: {
-    title: "KisanAI — AI-Powered Crop Disease Diagnosis",
-    description: "Smart crop care for Indian farmers",
-    type: "website",
-  },
+    "Name common diseases of rice, wheat and potato from a photo of a leaf, with treatment and prevention steps. In English, Hindi, Telugu and Tamil.",
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1f4225",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#050d09" />
-        <link rel="manifest" href="/manifest.json" />
-      </head>
       <body>
         <LanguageProvider>
           <Navbar />
-          <main className="main-content">{children}</main>
+          <main>{children}</main>
           <Footer />
         </LanguageProvider>
       </body>

@@ -1,22 +1,12 @@
 "use client";
 
-/**
- * KisanAI — History Page
- * Lists this browser's past diagnoses, newest first.
- */
-
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import api, { getDeviceId } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
-import { RevealSection } from "@/lib/animations";
 import { errorText } from "@/lib/errors";
-import Link from "next/link";
 
-const SEVERITY_COLOR = {
-  mild: "var(--accent-green)",
-  moderate: "var(--accent-orange)",
-  severe: "var(--accent-coral)",
-};
+const FILTERS = ["all", "pending", "reviewed"];
 
 export default function HistoryPage() {
   const { t, lang } = useLanguage();
@@ -36,10 +26,11 @@ export default function HistoryPage() {
 
   if (error) {
     return (
-      <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
-        <div className="card card-accent-coral" role="alert">
+      <div className="wrap page">
+        <h1>{t("hist_title")}</h1>
+        <div className="note note-bad" role="alert">
           <p>{errorText(error, t)}</p>
-          <button className="btn btn-secondary" style={{ marginTop: "var(--space-md)" }} onClick={load}>
+          <button type="button" className="btn btn-plain" onClick={load}>
             {t("retry")}
           </button>
         </div>
@@ -49,109 +40,75 @@ export default function HistoryPage() {
 
   if (!items) {
     return (
-      <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
-        <div className="loading-spinner">
-          <div className="spinner" />
-          <p className="loading-text">{t("loading")}</p>
-        </div>
+      <div className="wrap page">
+        <h1>{t("hist_title")}</h1>
+        <p className="loading">{t("loading")}</p>
       </div>
     );
   }
 
-  const filtered = filter === "all" ? items :
+  const filtered =
+    filter === "all" ? items :
     filter === "pending" ? items.filter((h) => !h.feedback_given) :
     items.filter((h) => h.feedback_given);
 
   return (
-    <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
-      <div className="animate-in">
-        <div className="section-label">📋 {t("history_label")}</div>
-        <h1 className="section-title">{t("history_title")}</h1>
-        <p className="section-subtitle" style={{ marginBottom: "var(--space-xl)" }}>
-          {t("history_subtitle")}
-        </p>
-      </div>
+    <div className="wrap page">
+      <h1>{t("hist_title")}</h1>
+      <p className="lead">{t("hist_lead")}</p>
 
       {items.length > 0 && (
-        <div style={{ display: "flex", gap: "var(--space-sm)", marginBottom: "var(--space-xl)", flexWrap: "wrap" }}>
-          {[
-            { value: "all", key: "filter_all" },
-            { value: "pending", key: "filter_pending" },
-            { value: "reviewed", key: "filter_reviewed" },
-          ].map((f) => (
-            <button
-              key={f.value}
-              className={`btn ${filter === f.value ? "btn-primary" : "btn-ghost"} btn-sm`}
-              onClick={() => setFilter(f.value)}
-            >
-              {t(f.key)}
+        <div className="filters" style={{ marginTop: 20 }}>
+          {FILTERS.map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {t(`filter_${f}`)}
             </button>
           ))}
         </div>
       )}
 
-      <div className="history-timeline">
-        {filtered.map((item, idx) => {
-          const level = item.severity?.toLowerCase();
-          return (
-            <RevealSection key={item.submission_id} delay={idx * 80}>
-              <Link href={`/results/${item.diagnosis_id}`} className="card card-shimmer history-item" style={{ color: "inherit", textDecoration: "none" }}>
-                <div
-                  className="history-thumb"
-                  style={{
-                    background: "var(--bg-elevated)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 32,
-                  }}
-                >
-                  🌿
-                </div>
-
-                <div className="history-info">
-                  <h3 style={{ display: "flex", alignItems: "center", gap: "var(--space-sm)", flexWrap: "wrap" }}>
-                    {item.disease_name}
-                    {level && (
-                      <span className="badge" style={{ background: `${SEVERITY_COLOR[level]}22`, color: SEVERITY_COLOR[level] }}>
-                        {item.severity}
-                      </span>
-                    )}
-                  </h3>
-                  <div className="history-meta">
-                    {item.crop_name && <span>🌾 {item.crop_name}</span>}
-                    {item.district_name && <span>📍 {item.district_name}</span>}
-                    {item.season && <span>🗓️ {t(`season_${item.season}`)}</span>}
-                    <span style={{ fontFamily: "var(--font-mono)" }}>{item.confidence}%</span>
-                  </div>
-                </div>
-
-                <div style={{ textAlign: "right" }}>
-                  <p style={{ fontSize: "var(--font-size-xs)", color: "var(--text-muted)", marginBottom: "var(--space-sm)" }}>
-                    {new Date(item.created_at).toLocaleDateString(`${lang}-IN`, {
-                      day: "numeric", month: "short", year: "numeric",
-                    })}
-                  </p>
-                  {item.feedback_given ? (
-                    <span className="badge badge-green">✓ {t("filter_reviewed")}</span>
-                  ) : (
-                    <span className="badge badge-orange">{t("give_feedback")}</span>
-                  )}
-                </div>
+      {filtered.length > 0 ? (
+        <ul className="rows">
+          {filtered.map((item) => (
+            <li key={item.submission_id}>
+              <Link href={`/results/${item.diagnosis_id}`}>
+                <span>
+                  <span className="name">{item.disease_name || t("no_result")}</span>
+                  <br />
+                  <span className="meta">
+                    {[
+                      item.crop_name,
+                      item.district_name,
+                      item.season && t(`season_${item.season}`),
+                      item.confidence != null && `${item.confidence}%`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+                <span className="side">
+                  {new Date(item.created_at).toLocaleDateString(`${lang}-IN`, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                  <br />
+                  <span className={`tag${item.feedback_given ? " tag-done" : ""}`}>
+                    {t(item.feedback_given ? "tag_done" : "tag_pending")}
+                  </span>
+                </span>
               </Link>
-            </RevealSection>
-          );
-        })}
-      </div>
-
-      {filtered.length === 0 && (
-        <div className="card" style={{ textAlign: "center", padding: "var(--space-3xl)" }}>
-          <div style={{ fontSize: 48, marginBottom: "var(--space-md)" }}>🌱</div>
-          <h3 style={{ marginBottom: "var(--space-sm)" }}>{t("no_history")}</h3>
-          <p style={{ color: "var(--text-tertiary)", marginBottom: "var(--space-lg)" }}>
-            {t("no_history_desc")}
-          </p>
-          <Link href="/diagnose" className="btn btn-primary">{t("new_diagnosis")}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div style={{ marginTop: 20 }}>
+          <p>{t(items.length === 0 ? "hist_empty" : "hist_empty_filter")}</p>
+          {items.length === 0 && (
+            <Link href="/diagnose" className="btn">
+              {t("home_start")}
+            </Link>
+          )}
         </div>
       )}
     </div>

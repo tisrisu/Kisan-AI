@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * KisanAI — Diagnose Page
- * Upload leaf photo + metadata → Submit for AI diagnosis.
- * Uses i18n and responsive diagnose-grid class.
- */
-
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api, { V1_CROPS, getDeviceId } from "@/lib/api";
@@ -33,9 +27,12 @@ function groupBy(items, key) {
   }, {});
 }
 
+const SEASONS = ["kharif", "rabi", "zaid"];
+
 export default function DiagnosePage() {
   const router = useRouter();
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
   const { t, lang } = useLanguage();
 
   const [image, setImage] = useState(null);
@@ -67,9 +64,14 @@ export default function DiagnosePage() {
   };
 
   useEffect(loadOptions, []);
+  useEffect(() => () => recognitionRef.current?.abort(), []);
 
   const pickFile = async (file) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError(new Error(t("err_bad_photo")));
+      return;
+    }
     setError(null);
     try {
       const small = await shrinkPhoto(file);
@@ -88,8 +90,11 @@ export default function DiagnosePage() {
     pickFile(e.dataTransfer.files?.[0]);
   };
 
-  // Voice input using Web Speech API
   const handleVoiceInput = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      return;
+    }
     if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
       setError(new Error(t("err_no_voice")));
       return;
@@ -110,14 +115,13 @@ export default function DiagnosePage() {
       for (let i = 0; i < event.results.length; i++) {
         transcript += event.results[i][0].transcript;
       }
-      setSymptomText((prev) => prev + " " + transcript);
+      if (event.results[event.results.length - 1].isFinal) {
+        setSymptomText((prev) => (prev ? prev + " " : "") + transcript);
+      }
     };
 
-    if (isRecording) {
-      recognition.stop();
-    } else {
-      recognition.start();
-    }
+    recognitionRef.current = recognition;
+    recognition.start();
   };
 
   const handleSubmit = async (e) => {
@@ -150,213 +154,183 @@ export default function DiagnosePage() {
   };
 
   return (
-    <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
-      {/* Header */}
-      <div className="animate-in" style={{ marginBottom: "var(--space-2xl)" }}>
-        <div className="section-label">🔬 {t("diag_label")}</div>
-        <h1 className="section-title">{t("diag_title")}</h1>
-        <p className="section-subtitle">
-          {t("diag_subtitle")}
-        </p>
-      </div>
+    <div className="wrap page">
+      <h1>{t("diag_title")}</h1>
+      <p className="lead">{t("diag_lead")}</p>
 
-      <form onSubmit={handleSubmit}>
-        <div className="diagnose-grid">
-          {/* Left Column — Image Upload */}
-          <div className="animate-in animate-delay-1">
-            <div
-              className={`upload-area ${dragOver ? "drag-over" : ""}`}
+      <form className="form" onSubmit={handleSubmit} style={{ marginTop: 28 }}>
+        <div className="field">
+          <span className="field-label">
+            <span className="field-num">1.</span>
+            {t("f_photo")}
+          </span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => pickFile(e.target.files?.[0])}
+            hidden
+            id="image-upload"
+          />
+          {imagePreview ? (
+            <div className="photo-chosen">
+              <img src={imagePreview} alt={t("photo_alt")} />
+              <button
+                type="button"
+                className="btn btn-plain"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {t("photo_change")}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              id="upload-area"
+              className={`photo-pick${dragOver ? " drag" : ""}`}
               onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              id="upload-area"
             >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => pickFile(e.target.files?.[0])}
-                style={{ display: "none" }}
-                id="image-upload"
-              />
-
-              {imagePreview ? (
-                <div>
-                  <img
-                    src={imagePreview}
-                    alt="Uploaded leaf"
-                    className="upload-preview"
-                  />
-                  <p style={{ marginTop: "var(--space-md)", color: "var(--accent-green)", fontSize: "var(--font-size-sm)", fontWeight: 600 }}>
-                    {t("photo_ready")}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="upload-icon">📸</div>
-                  <h3 className="upload-title">{t("upload_photo")}</h3>
-                  <p className="upload-subtitle">
-                    {t("upload_drag")}
-                    <br />
-                    <span style={{ fontSize: "var(--font-size-xs)", color: "var(--text-muted)" }}>
-                      {t("upload_formats")}
-                    </span>
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Right Column — Metadata Form */}
-          <div className="animate-in animate-delay-2">
-            {/* Crop Variety */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="crop-variety">{t("crop_variety")}</label>
-              <select
-                id="crop-variety"
-                className="form-select"
-                value={cropVarietyId}
-                onChange={(e) => setCropVarietyId(e.target.value)}
-                disabled={optionsState !== "ready"}
-                required
-              >
-                <option value="">{t("crop_placeholder")}</option>
-                {Object.entries(groupBy(crops, "category")).map(([category, group]) => (
-                  <optgroup key={category} label={t(`crop_${category.toLowerCase()}`)}>
-                    {group.map((crop) => (
-                      <option key={crop.id} value={crop.id}>
-                        {crop.translations?.[lang] || crop.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-
-            {/* District */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="district">{t("district")}</label>
-              <select
-                id="district"
-                className="form-select"
-                value={districtId}
-                onChange={(e) => setDistrictId(e.target.value)}
-                disabled={optionsState !== "ready"}
-              >
-                <option value="">{t("district_placeholder")}</option>
-                {Object.entries(groupBy(districts, "state")).map(([state, group]) => (
-                  <optgroup key={state} label={state}>
-                    {group.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-
-            {/* Season */}
-            <div className="form-group">
-              <label className="form-label">{t("season")}</label>
-              <div className="radio-group">
-                {[
-                  { value: "kharif", key: "season_kharif" },
-                  { value: "rabi", key: "season_rabi" },
-                  { value: "zaid", key: "season_zaid" },
-                ].map((s) => (
-                  <div className="radio-option" key={s.value}>
-                    <input
-                      type="radio"
-                      id={`season-${s.value}`}
-                      name="season"
-                      value={s.value}
-                      checked={season === s.value}
-                      onChange={(e) => setSeason(e.target.value)}
-                    />
-                    <label htmlFor={`season-${s.value}`}>{t(s.key)}</label>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Symptom Text */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="symptoms">
-                {t("symptoms")}
-                <span style={{ color: "var(--text-muted)", fontWeight: 400, marginLeft: 8 }}>
-                  {t("any_language")}
-                </span>
-              </label>
-              <div style={{ display: "flex", gap: "var(--space-sm)", alignItems: "flex-start" }}>
-                <textarea
-                  id="symptoms"
-                  className="form-textarea"
-                  placeholder={t("symptoms_placeholder")}
-                  value={symptomText}
-                  onChange={(e) => setSymptomText(e.target.value)}
-                  style={{ flex: 1 }}
-                />
-                <button
-                  type="button"
-                  className={`voice-btn ${isRecording ? "recording" : ""}`}
-                  onClick={handleVoiceInput}
-                  title={t("voice_input")}
-                  aria-label={t("voice_input")}
-                  id="voice-input-btn"
-                >
-                  🎤
-                </button>
-              </div>
-              {isRecording && (
-                <p style={{ color: "var(--accent-coral)", fontSize: "var(--font-size-xs)", marginTop: 4, animation: "pulse 1s ease-in-out infinite" }}>
-                  {t("recording")}
-                </p>
-              )}
-            </div>
-
-            {error && (
-              <div className="card card-accent-coral" role="alert" style={{ marginBottom: "var(--space-md)" }}>
-                <p>{errorText(error, t)}</p>
-                {optionsState === "failed" && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ marginTop: "var(--space-sm)" }}
-                    onClick={() => { setError(null); loadOptions(); }}
-                  >
-                    {t("retry")}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Submit */}
-            <button
-              type="submit"
-              className="btn btn-primary btn-lg glow-pulse"
-              style={{ width: "100%" }}
-              disabled={isLoading || !image || !cropVarietyId}
-              id="submit-diagnosis"
-            >
-              {isLoading ? (
-                <>
-                  <span className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }} />
-                  {t("analyzing")}
-                </>
-              ) : (
-                `🔬 ${t("submit_diagnosis")}`
-              )}
+              <strong>{t("photo_pick")}</strong>
+              <span className="muted small">{t("photo_hint")}</span>
             </button>
+          )}
+        </div>
 
-            {(!image || !cropVarietyId) && (
-              <p style={{ color: "var(--text-muted)", fontSize: "var(--font-size-xs)", textAlign: "center", marginTop: "var(--space-sm)" }}>
-                {t(!image ? "need_photo" : "need_crop")}
-              </p>
+        <div className="field">
+          <label className="field-label" htmlFor="crop-variety">
+            <span className="field-num">2.</span>
+            {t("f_crop")}
+          </label>
+          <select
+            id="crop-variety"
+            value={cropVarietyId}
+            onChange={(e) => setCropVarietyId(e.target.value)}
+            disabled={optionsState !== "ready"}
+            required
+          >
+            <option value="">
+              {optionsState === "loading" ? t("loading") : t("crop_placeholder")}
+            </option>
+            {Object.entries(groupBy(crops, "category")).map(([category, group]) => (
+              <optgroup key={category} label={t(`crop_${category.toLowerCase()}`)}>
+                {group.map((crop) => (
+                  <option key={crop.id} value={crop.id}>
+                    {crop.translations?.[lang] || crop.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label className="field-label" htmlFor="district">
+            <span className="field-num">3.</span>
+            {t("f_district")} <span className="field-hint">({t("optional")})</span>
+          </label>
+          <select
+            id="district"
+            value={districtId}
+            onChange={(e) => setDistrictId(e.target.value)}
+            disabled={optionsState !== "ready"}
+          >
+            <option value="">{t("district_placeholder")}</option>
+            {Object.entries(groupBy(districts, "state")).map(([state, group]) => (
+              <optgroup key={state} label={state}>
+                {group.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
+        <fieldset className="field" style={{ border: 0, padding: 0, margin: "0 0 28px" }}>
+          <legend className="field-label">
+            <span className="field-num">4.</span>
+            {t("f_season")}
+          </legend>
+          <div className="choices">
+            {SEASONS.map((s) => (
+              <span key={s}>
+                <input
+                  type="radio"
+                  id={`season-${s}`}
+                  name="season"
+                  value={s}
+                  checked={season === s}
+                  onChange={(e) => setSeason(e.target.value)}
+                />
+                <label htmlFor={`season-${s}`}>{t(`season_${s}`)}</label>
+              </span>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="field">
+          <label className="field-label" htmlFor="symptoms">
+            <span className="field-num">5.</span>
+            {t("f_notes")} <span className="field-hint">({t("optional")})</span>
+          </label>
+          <p className="field-hint" style={{ margin: "0 0 8px" }}>
+            {t("notes_hint")}
+          </p>
+          <textarea
+            id="symptoms"
+            placeholder={t("notes_placeholder")}
+            value={symptomText}
+            onChange={(e) => setSymptomText(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn btn-plain speak"
+            aria-pressed={isRecording}
+            onClick={handleVoiceInput}
+            id="voice-input-btn"
+          >
+            {isRecording ? t("stop_speaking") : t("speak")}
+          </button>
+        </div>
+
+        {error && (
+          <div className="note note-bad" role="alert">
+            <p>{errorText(error, t)}</p>
+            {optionsState === "failed" && (
+              <button
+                type="button"
+                className="btn btn-plain"
+                onClick={() => {
+                  setError(null);
+                  loadOptions();
+                }}
+              >
+                {t("retry")}
+              </button>
             )}
           </div>
-        </div>
+        )}
+
+        <button
+          type="submit"
+          className="btn btn-block"
+          disabled={isLoading || !image || !cropVarietyId}
+          id="submit-diagnosis"
+        >
+          {isLoading ? t("analyzing") : t("submit")}
+        </button>
+        {(!image || !cropVarietyId) && (
+          <p className="muted small" style={{ marginTop: 8 }}>
+            {t(!image ? "need_photo" : "need_crop")}
+          </p>
+        )}
       </form>
     </div>
   );
