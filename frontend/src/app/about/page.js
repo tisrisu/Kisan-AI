@@ -7,6 +7,7 @@
 
 import { useLanguage } from "@/lib/LanguageProvider";
 import { RevealSection } from "@/lib/animations";
+import Link from "next/link";
 
 export default function AboutPage() {
   const { t } = useLanguage();
@@ -153,12 +154,12 @@ export default function AboutPage() {
               Every diagnosis verified, every photo uploaded, makes KisanAI smarter for farmers across India.
             </p>
             <div style={{ display: "flex", gap: "var(--space-md)", justifyContent: "center", flexWrap: "wrap" }}>
-              <a href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
+              <Link href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
                 🔬 Try It Now
-              </a>
-              <a href="/dashboard" className="btn btn-secondary btn-lg">
-                📊 View Dashboard
-              </a>
+              </Link>
+              <Link href="/history" className="btn btn-secondary btn-lg">
+                📋 View History
+              </Link>
             </div>
           </RevealSection>
         </div>

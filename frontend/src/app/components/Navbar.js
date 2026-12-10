@@ -8,12 +8,12 @@
 
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
+import Link from "next/link";
 
 const NAV_LINKS = [
   { href: "/", key: "nav_home", fallback: "Home" },
   { href: "/diagnose", key: "nav_diagnose", fallback: "Diagnose" },
   { href: "/history", key: "nav_history", fallback: "History" },
-  { href: "/dashboard", key: "nav_dashboard", fallback: "Dashboard" },
   { href: "/about", key: "nav_about", fallback: "About" },
 ];
 
@@ -67,21 +67,21 @@ export default function Navbar() {
     <>
       <nav className={`navbar ${scrolled ? "navbar-scrolled" : ""}`} id="navbar">
         <div className="navbar-inner">
-          <a href="/" className="navbar-brand">
+          <Link href="/" className="navbar-brand">
             <span className="brand-icon">🌿</span>
             <span className="brand-text">KisanAI</span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <ul className="navbar-nav">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a
+                <Link
                   href={link.href}
                   className={isActive(link.href) ? "active" : ""}
                 >
                   {t(link.key) || link.fallback}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -104,9 +104,9 @@ export default function Navbar() {
             </div>
 
             {/* CTA Button (desktop) */}
-            <a href="/diagnose" className="btn btn-primary btn-sm navbar-cta">
+            <Link href="/diagnose" className="btn btn-primary btn-sm navbar-cta">
               {t("hero_cta") || "Start Diagnosis"}
-            </a>
+            </Link>
 
             {/* Hamburger Button (mobile) */}
             <button
@@ -135,22 +135,22 @@ export default function Navbar() {
       {/* Mobile Menu Drawer */}
       <div className={`mobile-drawer ${mobileOpen ? "open" : ""}`} id="mobile-menu">
         <div className="mobile-drawer-header">
-          <a href="/" className="navbar-brand" onClick={() => setMobileOpen(false)}>
+          <Link href="/" className="navbar-brand" onClick={() => setMobileOpen(false)}>
             <span className="brand-icon">🌿</span>
             <span className="brand-text">KisanAI</span>
-          </a>
+          </Link>
         </div>
 
         <ul className="mobile-nav">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <a
+              <Link
                 href={link.href}
                 className={isActive(link.href) ? "active" : ""}
                 onClick={() => setMobileOpen(false)}
               >
                 {t(link.key) || link.fallback}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -172,14 +172,14 @@ export default function Navbar() {
           </div>
         </div>
 
-        <a
+        <Link
           href="/diagnose"
           className="btn btn-primary btn-lg"
           style={{ width: "100%", marginTop: "auto" }}
           onClick={() => setMobileOpen(false)}
         >
           🔬 {t("hero_cta") || "Start Diagnosis"}
-        </a>
+        </Link>
       </div>
     </>
   );

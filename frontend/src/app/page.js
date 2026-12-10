@@ -8,6 +8,7 @@
 
 import { useLanguage } from "@/lib/LanguageProvider";
 import { RevealSection, useAnimatedCounter } from "@/lib/animations";
+import Link from "next/link";
 
 /* ─── Animated Stat Counter ─── */
 function AnimatedStat({ value, label }) {
@@ -66,18 +67,18 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <a href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
+              <Link href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
                 🔬 {t("hero_cta")}
-              </a>
+              </Link>
               <a href="#how-it-works" className="btn btn-secondary btn-lg">
                 {t("hero_cta_2")} →
               </a>
             </div>
 
             <div className="hero-stats">
-              <AnimatedStat value="54K+" label={t("stat_diagnoses") || "Training Images"} />
-              <AnimatedStat value="30+" label={t("stat_districts") || "Districts"} />
-              <AnimatedStat value="94%" label={t("stat_accuracy") || "Accuracy"} />
+              <AnimatedStat value="3" label={t("stat_crops")} />
+              <AnimatedStat value="12" label={t("stat_classes")} />
+              <AnimatedStat value="30" label={t("stat_districts")} />
               <AnimatedStat value="4" label={t("stat_languages") || "Languages"} />
             </div>
           </div>
@@ -282,9 +283,9 @@ export default function HomePage() {
             <p className="section-subtitle" style={{ margin: "0 auto var(--space-2xl)" }}>
               Upload a leaf photo and get instant AI-powered diagnosis with treatment recommendations.
             </p>
-            <a href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
+            <Link href="/diagnose" className="btn btn-primary btn-lg glow-pulse">
               🔬 Start Free Diagnosis
-            </a>
+            </Link>
           </RevealSection>
         </div>
       </section>
