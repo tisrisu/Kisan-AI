@@ -162,7 +162,7 @@ For v1:
 - add district adapters only if per-district accuracy clearly differs.
 
 **9. Keep farmer identity simple.**
-There is no auth, but history is keyed by `farmer_id`. For v1, generate an anonymous device id in the browser and send it with each request. Phone/OTP login can come later if needed. Either way, decide what happens to uploaded photos: how long they are kept, and whether they are used for training. Tell users in plain words.
+Done: checks work without an account, keyed by an anonymous device id. Farmers can also make an account with mobile number and a 4-digit PIN (no SMS), and then checks are saved under their name on any phone. The account page shows the profile and a summary of checks. OTP by SMS can come later if PIN resets become a problem. Either way, decide what happens to uploaded photos: how long they are kept, and whether they are used for training. Tell users in plain words.
 
 **10. Cut infra until it is needed.**
 SQLite and local disk are fine until there are real users. Drop MinIO and Celery from v1. Retraining can be a script you run by hand. Docker and Postgres come in the deploy phase.

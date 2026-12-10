@@ -327,6 +327,30 @@ img {
   border-color: var(--rust);
 }
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.stats div {
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.stats dt {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.stats dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
 .note p:last-child {
   margin-bottom: 0;
 }
@@ -525,7 +549,8 @@ img {
 }
 
 select,
-textarea {
+textarea,
+.form input:not([type="radio"]):not([type="file"]) {
   width: 100%;
   font: inherit;
   color: var(--ink);
@@ -537,7 +562,8 @@ textarea {
 }
 
 select:focus,
-textarea:focus {
+textarea:focus,
+.form input:focus {
   outline: none;
   box-shadow: 0 0 0 3px var(--sun);
 }

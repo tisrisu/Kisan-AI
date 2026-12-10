@@ -11,6 +11,7 @@ const LINKS = [
   ["/diagnose", "nav_diagnose"],
   ["/history", "nav_history"],
   ["/about", "nav_about"],
+  ["/account", "nav_account"],
 ];
 
 export default function Navbar() {

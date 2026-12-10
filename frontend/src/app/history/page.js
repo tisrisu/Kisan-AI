@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import api, { getDeviceId } from "@/lib/api";
+import api, { getDeviceId, getToken } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { errorText } from "@/lib/errors";
 
@@ -55,7 +55,7 @@ export default function HistoryPage() {
   return (
     <div className="wrap page">
       <h1>{t("hist_title")}</h1>
-      <p className="lead">{t("hist_lead")}</p>
+      <p className="lead">{t(getToken() ? "hist_lead_account" : "hist_lead")}</p>
 
       {items.length > 0 && (
         <div className="filters" style={{ marginTop: 20 }}>

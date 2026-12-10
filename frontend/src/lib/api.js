@@ -24,6 +24,8 @@ export class ApiError extends Error {
 class ApiClient {
   async request(endpoint, options = {}) {
     const config = { ...options, headers: { ...options.headers } };
+    const token = getToken();
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     // FormData sets its own Content-Type with the boundary.
     // Only JSON bodies get the header: a GET without it needs no CORS preflight.
     if (options.body && !(options.body instanceof FormData)) {
@@ -56,6 +58,30 @@ class ApiClient {
     return this.request("/feedback", { method: "POST", body: JSON.stringify(data) });
   }
 
+  register(data) {
+    return this.request("/auth/register", { method: "POST", body: JSON.stringify(data) });
+  }
+
+  login(phone, pin) {
+    return this.request("/auth/login", { method: "POST", body: JSON.stringify({ phone, pin }) });
+  }
+
+  logout() {
+    return this.request("/auth/logout", { method: "POST" });
+  }
+
+  getMe() {
+    return this.request("/me");
+  }
+
+  updateMe(data) {
+    return this.request("/me", { method: "PUT", body: JSON.stringify(data) });
+  }
+
+  getSummary() {
+    return this.request("/me/summary");
+  }
+
   getHistory(deviceId, page = 1, perPage = 20) {
     const params = new URLSearchParams({ device_id: deviceId, page, per_page: perPage });
     return this.request(`/history?${params}`);
@@ -76,6 +102,16 @@ class ApiClient {
 
 const api = new ApiClient();
 export default api;
+
+/** Sign-in token from /auth/login or /auth/register, kept until sign out. */
+export function getToken() {
+  return typeof window !== "undefined" ? localStorage.getItem("kisanai_token") : null;
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem("kisanai_token", token);
+  else localStorage.removeItem("kisanai_token");
+}
 
 /** Anonymous id kept in this browser so history can be listed without an account. */
 export function getDeviceId() {
