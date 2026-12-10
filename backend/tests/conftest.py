@@ -36,7 +36,7 @@ class StubEngine:
 
     def predict_from_bytes(self, image_bytes, symptom_text, district_id, season_id, crop_id, top_k):
         pred = {"rank": 1, "disease_id": self.disease_id, "disease_name": self.name,
-                "scientific_name": "", "confidence": self.confidence}
+                "scientific_name": None if "Healthy" in self.name else "", "confidence": self.confidence}
         return {
             "predictions": [pred],
             "primary_diagnosis": pred,

@@ -24,7 +24,7 @@ class PredictionItem(BaseModel):
     rank: int
     disease_id: int
     disease_name: str
-    scientific_name: str
+    scientific_name: Optional[str] = None  # null for the Healthy classes
     confidence: float
 
 
