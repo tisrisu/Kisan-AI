@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { LANGUAGES } from "@/lib/i18n";
+import Icon from "./Icon";
 
 const LINKS = [
   ["/", "nav_home"],
@@ -37,6 +38,7 @@ export default function Navbar() {
       <header className="header">
         <div className="wrap">
           <Link href="/" className="brand">
+            <Icon name="leaf" size={26} />
             Kisan<span>AI</span>
           </Link>
           <nav className="nav">

@@ -6,6 +6,7 @@ import Link from "next/link";
 import api from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { errorText } from "@/lib/errors";
+import Icon from "../../components/Icon";
 
 export default function ResultsPage() {
   const { id } = useParams();
@@ -92,7 +93,7 @@ export default function ResultsPage() {
         </div>
       )}
 
-      <div className="result-top">
+      <div className="result-top panel">
         {uploadedImage && (
           <img src={uploadedImage} alt={t("photo_alt")} className="result-photo" />
         )}
@@ -132,8 +133,11 @@ export default function ResultsPage() {
         </div>
       </div>
 
-      <section className="section">
-        <h2>{t("treatment")}</h2>
+      <section className="section panel">
+        <h2>
+          <Icon name="spray" />
+          {t("treatment")}
+        </h2>
         {meds.length > 0 ? (
           <>
             <table className="meds">
@@ -166,8 +170,11 @@ export default function ResultsPage() {
       </section>
 
       {result.prevention_tips?.length > 0 && (
-        <section className="section">
-          <h2>{t("prevention")}</h2>
+        <section className="section panel">
+          <h2>
+            <Icon name="shield" />
+            {t("prevention")}
+          </h2>
           <ul className="list">
             {result.prevention_tips.map((tip, idx) => (
               <li key={idx}>{tip}</li>
@@ -177,8 +184,11 @@ export default function ResultsPage() {
       )}
 
       {result.precautions?.length > 0 && (
-        <section className="section">
-          <h2>{t("precautions")}</h2>
+        <section className="section panel">
+          <h2>
+            <Icon name="alert" />
+            {t("precautions")}
+          </h2>
           <ul className="list">
             {result.precautions.map((p, idx) => (
               <li key={idx}>{p}</li>
@@ -187,7 +197,10 @@ export default function ResultsPage() {
         </section>
       )}
 
-      <p className="section">{t("kvk_referral")}</p>
+      <p className="section kvk">
+        <Icon name="phone" />
+        {t("kvk_referral")}
+      </p>
 
       <div className="box feedback">
         {feedbackStep === "done" ? (

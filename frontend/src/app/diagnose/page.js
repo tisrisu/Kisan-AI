@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import api, { V1_CROPS, getDeviceId } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { errorText } from "@/lib/errors";
+import Icon from "../components/Icon";
 
 // The model sees 224px, so a long side of 1024 keeps enough detail and cuts the upload on mobile data.
 async function shrinkPhoto(file, maxSide = 1024) {
@@ -28,6 +29,7 @@ function groupBy(items, key) {
 }
 
 const SEASONS = ["kharif", "rabi", "zaid"];
+const SEASON_ICONS = { kharif: "rain", rabi: "cold", zaid: "sun" };
 
 export default function DiagnosePage() {
   const router = useRouter();
@@ -158,10 +160,10 @@ export default function DiagnosePage() {
       <h1>{t("diag_title")}</h1>
       <p className="lead">{t("diag_lead")}</p>
 
-      <form className="form" onSubmit={handleSubmit} style={{ marginTop: 28 }}>
+      <form className="form panel" onSubmit={handleSubmit} style={{ marginTop: 28 }}>
         <div className="field">
           <span className="field-label">
-            <span className="field-num">1.</span>
+            <span className="field-num">1</span>
             {t("f_photo")}
           </span>
           <input
@@ -196,15 +198,19 @@ export default function DiagnosePage() {
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
             >
+              <Icon name="camera" size={44} />
               <strong>{t("photo_pick")}</strong>
-              <span className="muted small">{t("photo_hint")}</span>
+              <span className="photo-example">
+                <img src="/leaves/sample.jpg" alt="" />
+                <span className="muted small">{t("photo_hint")}</span>
+              </span>
             </button>
           )}
         </div>
 
         <div className="field">
           <label className="field-label" htmlFor="crop-variety">
-            <span className="field-num">2.</span>
+            <span className="field-num">2</span>
             {t("f_crop")}
           </label>
           <select
@@ -231,8 +237,8 @@ export default function DiagnosePage() {
 
         <div className="field">
           <label className="field-label" htmlFor="district">
-            <span className="field-num">3.</span>
-            {t("f_district")} <span className="field-hint">({t("optional")})</span>
+            <span className="field-num">3</span>
+            {t("f_district")} <span className="field-hint">{t("optional")}</span>
           </label>
           <select
             id="district"
@@ -255,7 +261,7 @@ export default function DiagnosePage() {
 
         <fieldset className="field" style={{ border: 0, padding: 0, margin: "0 0 28px" }}>
           <legend className="field-label">
-            <span className="field-num">4.</span>
+            <span className="field-num">4</span>
             {t("f_season")}
           </legend>
           <div className="choices">
@@ -269,7 +275,10 @@ export default function DiagnosePage() {
                   checked={season === s}
                   onChange={(e) => setSeason(e.target.value)}
                 />
-                <label htmlFor={`season-${s}`}>{t(`season_${s}`)}</label>
+                <label htmlFor={`season-${s}`}>
+                  <Icon name={SEASON_ICONS[s]} size={20} />
+                  {t(`season_${s}`)}
+                </label>
               </span>
             ))}
           </div>
@@ -277,8 +286,8 @@ export default function DiagnosePage() {
 
         <div className="field">
           <label className="field-label" htmlFor="symptoms">
-            <span className="field-num">5.</span>
-            {t("f_notes")} <span className="field-hint">({t("optional")})</span>
+            <span className="field-num">5</span>
+            {t("f_notes")} <span className="field-hint">{t("optional")}</span>
           </label>
           <p className="field-hint" style={{ margin: "0 0 8px" }}>
             {t("notes_hint")}
@@ -296,6 +305,7 @@ export default function DiagnosePage() {
             onClick={handleVoiceInput}
             id="voice-input-btn"
           >
+            <Icon name="mic" size={20} />
             {isRecording ? t("stop_speaking") : t("speak")}
           </button>
         </div>
@@ -324,6 +334,7 @@ export default function DiagnosePage() {
           disabled={isLoading || !image || !cropVarietyId}
           id="submit-diagnosis"
         >
+          <Icon name="search" size={20} />
           {isLoading ? t("analyzing") : t("submit")}
         </button>
         {(!image || !cropVarietyId) && (
