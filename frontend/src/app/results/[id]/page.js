@@ -8,50 +8,84 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { DEMO_RESULT } from "@/lib/api";
+import api from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { RevealSection } from "@/lib/animations";
+import { errorText } from "@/lib/errors";
+import Link from "next/link";
 
 export default function ResultsPage() {
-  const params = useParams();
+  const { id } = useParams();
   const { t, lang } = useLanguage();
   const [result, setResult] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [diseases, setDiseases] = useState([]);
   const [uploadedImage, setUploadedImage] = useState(null);
-  const [feedbackGiven, setFeedbackGiven] = useState(false);
-  const [feedbackType, setFeedbackType] = useState(null);
+  // null, "asking" (picking the right disease), "sending", "done"
+  const [feedbackStep, setFeedbackStep] = useState(null);
+  const [feedbackError, setFeedbackError] = useState(null);
 
   useEffect(() => {
-    // Load result from session storage
-    const stored = sessionStorage.getItem("diagnosis_result");
-    const storedImage = sessionStorage.getItem("uploaded_image");
+    api.getDiagnosis(id).then(setResult).catch(setLoadError);
+    // Only used for translated names and the correction list, so a failure here is not fatal.
+    api.getDiseases().then(setDiseases).catch(() => {});
+    setUploadedImage(sessionStorage.getItem(`photo_${id}`));
+  }, [id]);
 
-    if (stored) {
-      setResult(JSON.parse(stored));
-    } else {
-      setResult(DEMO_RESULT);
-    }
-
-    if (storedImage) {
-      setUploadedImage(storedImage);
-    }
-  }, []);
-
-  const handleFeedback = async (isCorrect) => {
-    setFeedbackGiven(true);
-    setFeedbackType(isCorrect ? "correct" : "incorrect");
-    // In production, this would call the API
+  const diseaseLabel = (diseaseId, fallback) => {
+    const d = diseases.find((x) => x.id === diseaseId);
+    return d?.translations?.[lang] || d?.name || fallback;
   };
+
+  const sendFeedback = async (isCorrect, correctedDiseaseId = null) => {
+    setFeedbackStep("sending");
+    setFeedbackError(null);
+    try {
+      await api.submitFeedback({
+        diagnosis_id: result.diagnosis_id,
+        is_correct: isCorrect,
+        corrected_disease_id: correctedDiseaseId,
+      });
+      setFeedbackStep("done");
+    } catch (err) {
+      // 409: feedback was already given for this diagnosis, e.g. from another tab.
+      if (err.status === 409) {
+        setFeedbackStep("done");
+        return;
+      }
+      setFeedbackError(err);
+      setFeedbackStep(isCorrect ? null : "asking");
+    }
+  };
+
+  if (loadError) {
+    return (
+      <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
+        <div className="card card-accent-coral" role="alert">
+          <p>{loadError.status === 404 ? t("err_not_found") : errorText(loadError, t)}</p>
+          <Link href="/diagnose" className="btn btn-primary" style={{ marginTop: "var(--space-md)" }}>
+            {t("new_diagnosis")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!result) {
     return (
       <div className="container" style={{ padding: "var(--space-3xl) var(--space-xl)" }}>
         <div className="loading-spinner">
           <div className="spinner" />
-          <p className="loading-text">Loading results...</p>
+          <p className="loading-text">{t("loading")}</p>
         </div>
       </div>
     );
   }
+
+  // The correction list: diseases of the same crop as the model's answer.
+  const predictedId = result.predictions?.[0]?.disease_id;
+  const crop = diseases.find((d) => d.id === predictedId)?.affected_crops?.[0];
+  const choices = diseases.filter((d) => d.id !== predictedId && d.affected_crops.includes(crop));
 
   const severity = result.severity;
   const severityClass = severity?.level.toLowerCase();
@@ -73,6 +107,13 @@ export default function ResultsPage() {
         </div>
         <h1 className="section-title">{t("result_title")}</h1>
       </div>
+
+      {result.low_confidence && (
+        <div className="card card-accent-orange" role="alert" style={{ marginBottom: "var(--space-xl)" }}>
+          <p style={{ fontWeight: 600 }}>{t("low_conf_title")}</p>
+          <p style={{ color: "var(--text-tertiary)", fontSize: "var(--font-size-sm)", marginTop: 4 }}>{t("low_conf_body")}</p>
+        </div>
+      )}
 
       {/* Results Grid */}
       <div className="results-grid animate-in animate-delay-1">
@@ -124,7 +165,7 @@ export default function ResultsPage() {
           {/* Top 3 Predictions */}
           <div style={{ marginTop: "var(--space-lg)", paddingTop: "var(--space-md)", borderTop: "1px solid var(--border-primary)" }}>
             <p style={{ fontSize: "var(--font-size-xs)", color: "var(--text-muted)", marginBottom: "var(--space-sm)", textTransform: "uppercase", letterSpacing: 1 }}>
-              Other possibilities
+              {t("other_possibilities")}
             </p>
             {result.predictions?.slice(1).map((pred) => (
               <div
@@ -137,7 +178,7 @@ export default function ResultsPage() {
                   color: "var(--text-tertiary)",
                 }}
               >
-                <span>{pred.disease_name}</span>
+                <span>{diseaseLabel(pred.disease_id, pred.disease_name)}</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-muted)" }}>
                   {pred.confidence}%
                 </span>
@@ -165,6 +206,12 @@ export default function ResultsPage() {
               </div>
             ))}
           </div>
+
+          {result.medications?.length > 0 && (
+            <p style={{ fontSize: "var(--font-size-xs)", color: "var(--text-muted)", marginTop: "var(--space-md)" }}>
+              {t("med_disclaimer")}
+            </p>
+          )}
 
           {/* Prevention tips */}
           {result.prevention_tips?.length > 0 && (
@@ -205,45 +252,54 @@ export default function ResultsPage() {
               </li>
             ))}
           </ul>
+          <p style={{ fontSize: "var(--font-size-sm)", color: "var(--text-tertiary)", marginTop: "var(--space-md)" }}>
+            {t("kvk_referral")}
+          </p>
         </div>
       </div>
 
       {/* Feedback Section */}
       <RevealSection className="feedback-section" delay={200}>
-        {feedbackGiven ? (
+        {feedbackStep === "done" ? (
           <div>
-            <div style={{ fontSize: 48, marginBottom: "var(--space-md)" }}>
-              {feedbackType === "correct" ? "✅" : "📝"}
-            </div>
-            <h3 className="feedback-title">
-              {feedbackType === "correct"
-                ? "Thank you! Your feedback helps improve the model."
-                : "Thank you! We'll use your correction to improve accuracy."}
-            </h3>
+            <div style={{ fontSize: 48, marginBottom: "var(--space-md)" }}>✅</div>
+            <h3 className="feedback-title">{t("feedback_thanks")}</h3>
             <p style={{ color: "var(--text-tertiary)", fontSize: "var(--font-size-sm)" }}>
-              Verified data feeds back into the district&apos;s training set → Model continuously improves
+              {t("feedback_thanks_desc")}
             </p>
           </div>
+        ) : feedbackStep === "asking" ? (
+          <>
+            <h3 className="feedback-title">{t("feedback_which")}</h3>
+            <div className="feedback-actions" style={{ flexWrap: "wrap" }}>
+              {choices.map((d) => (
+                <button key={d.id} className="btn btn-secondary" onClick={() => sendFeedback(false, d.id)}>
+                  {d.translations?.[lang] || d.name}
+                </button>
+              ))}
+              <button className="btn btn-secondary" onClick={() => sendFeedback(false, null)}>
+                {t("feedback_dont_know")}
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <div style={{ fontSize: 32, marginBottom: "var(--space-sm)" }}>🔄</div>
-            <h3 className="feedback-title">
-              {t("feedback_title")}
-            </h3>
-            <p className="feedback-subtitle">
-              {t("feedback_desc") || "Your feedback helps improve the AI model for your district."}
-            </p>
+            <h3 className="feedback-title">{t("feedback_title")}</h3>
+            <p className="feedback-subtitle">{t("feedback_desc")}</p>
             <div className="feedback-actions">
               <button
                 className="btn btn-primary"
-                onClick={() => handleFeedback(true)}
+                onClick={() => sendFeedback(true)}
+                disabled={feedbackStep === "sending"}
                 id="feedback-yes"
               >
                 ✓ {t("feedback_yes")}
               </button>
               <button
                 className="btn btn-secondary"
-                onClick={() => handleFeedback(false)}
+                onClick={() => setFeedbackStep("asking")}
+                disabled={feedbackStep === "sending"}
                 id="feedback-no"
               >
                 ✗ {t("feedback_no")}
@@ -251,16 +307,21 @@ export default function ResultsPage() {
             </div>
           </>
         )}
+        {feedbackError && (
+          <p role="alert" style={{ color: "var(--accent-coral)", fontSize: "var(--font-size-sm)", marginTop: "var(--space-md)" }}>
+            {errorText(feedbackError, t)}
+          </p>
+        )}
       </RevealSection>
 
       {/* Actions */}
       <div style={{ display: "flex", gap: "var(--space-md)", justifyContent: "center", marginTop: "var(--space-2xl)" }}>
-        <a href="/diagnose" className="btn btn-primary">
-          📸 New Diagnosis
-        </a>
-        <a href="/history" className="btn btn-secondary">
-          📋 View History
-        </a>
+        <Link href="/diagnose" className="btn btn-primary">
+          📸 {t("new_diagnosis")}
+        </Link>
+        <Link href="/history" className="btn btn-secondary">
+          📋 {t("view_history")}
+        </Link>
       </div>
     </div>
   );
