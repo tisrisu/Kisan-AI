@@ -16,7 +16,7 @@ from app.models.models import (
 )
 from app.schemas.schemas import (
     HistoryItem, HistoryResponse, DistrictItem, CropItem,
-    DiseaseDetailResponse, MedicationItem, HealthResponse
+    DiseaseItem, DiseaseDetailResponse, MedicationItem, HealthResponse
 )
 from app.config import settings
 from app.services.ml_service import MLService, get_ml_service
@@ -29,19 +29,19 @@ router = APIRouter()
 # History
 # ────────────────────────────────────────────
 
-@router.get("/history/{farmer_id}", response_model=HistoryResponse)
+@router.get("/history", response_model=HistoryResponse)
 async def get_history(
-    farmer_id: int,
+    device_id: str = Query(..., min_length=8, max_length=64),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get past diagnoses for a farmer."""
+    """Get past diagnoses made from one browser."""
     offset = (page - 1) * per_page
 
     # Count total
     count_q = select(func.count()).select_from(Submission).where(
-        Submission.farmer_id == farmer_id
+        Submission.device_id == device_id
     )
     total_result = await db.execute(count_q)
     total = total_result.scalar() or 0
@@ -55,7 +55,7 @@ async def get_history(
         .outerjoin(Diagnosis, Diagnosis.submission_id == Submission.id)
         .outerjoin(CropVariety, CropVariety.id == Submission.crop_variety_id)
         .outerjoin(District, District.id == Submission.district_id)
-        .where(Submission.farmer_id == farmer_id)
+        .where(Submission.device_id == device_id)
         .order_by(desc(Submission.created_at))
         .offset(offset)
         .limit(per_page)
@@ -137,6 +137,17 @@ async def get_crops(
 # ────────────────────────────────────────────
 # Diseases
 # ────────────────────────────────────────────
+
+@router.get("/diseases", response_model=list[DiseaseItem])
+async def list_diseases(db: AsyncSession = Depends(get_db)):
+    """Every disease the model knows, for the correction picker."""
+    result = await db.execute(select(Disease).order_by(Disease.id))
+    return [
+        DiseaseItem(id=d.id, name=d.name, affected_crops=d.affected_crops or [],
+                    translations=d.translations or {})
+        for d in result.scalars().all()
+    ]
+
 
 @router.get("/diseases/{disease_id}", response_model=DiseaseDetailResponse)
 async def get_disease_detail(disease_id: int, db: AsyncSession = Depends(get_db)):

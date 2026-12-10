@@ -82,8 +82,9 @@ def test_rejects_bad_input(client, use_engine, leaf_jpeg):
 
 def test_history_lists_names(client, use_engine, leaf_jpeg):
     use_engine(StubEngine(0, "Rice Blast"))
-    assert post_diagnose(client, leaf_jpeg, farmer_id="42").status_code == 200
-    res = client.get(f"{API}/history/42")
+    assert post_diagnose(client, leaf_jpeg, device_id="history-test-device").status_code == 200
+    assert post_diagnose(client, leaf_jpeg, device_id="someone-else-device").status_code == 200
+    res = client.get(f"{API}/history", params={"device_id": "history-test-device"})
     assert res.status_code == 200
     body = res.json()
     assert body["total"] == 1
@@ -91,6 +92,26 @@ def test_history_lists_names(client, use_engine, leaf_jpeg):
     assert item["disease_name"] == "Rice Blast"
     assert item["crop_name"] and item["district_name"]
     assert item["feedback_given"] is False
+
+
+def test_feedback(client, use_engine, leaf_jpeg):
+    use_engine(StubEngine(0, "Rice Blast"))
+    diag = post_diagnose(client, leaf_jpeg).json()["diagnosis_id"]
+
+    def send(**body):
+        return client.post(f"{API}/feedback", json={"diagnosis_id": diag, **body})
+
+    assert send(is_correct=False, corrected_disease_id=999).status_code == 400
+    assert send(is_correct=True, corrected_disease_id=2).status_code == 400
+    assert send(is_correct=False, corrected_disease_id=2).status_code == 200
+    assert send(is_correct=True).status_code == 409
+
+
+def test_disease_list(client, use_engine):
+    use_engine(None)
+    diseases = client.get(f"{API}/diseases").json()
+    assert [d["id"] for d in diseases] == list(range(12))
+    assert diseases[9]["affected_crops"] == ["Potato"]
 
 
 def test_health_reports_missing_model(client, use_engine):

@@ -99,6 +99,8 @@ class Submission(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     farmer_id = Column(Integer, ForeignKey("farmers.id"), nullable=True)
+    # Random id the browser keeps in localStorage. History is listed by it until there are accounts.
+    device_id = Column(String(64), nullable=True, index=True)
     image_path = Column(String(500), nullable=False)
     image_url = Column(String(500), nullable=True)
     crop_variety_id = Column(Integer, ForeignKey("crop_varieties.id"), nullable=True)

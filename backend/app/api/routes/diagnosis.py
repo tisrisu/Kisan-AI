@@ -85,6 +85,7 @@ async def diagnose(
     season: str = Form(default="kharif", description="Season: kharif/rabi/zaid"),
     symptom_text: str = Form(default="", description="Symptom description (any language)"),
     farmer_id: int = Form(default=None, description="Farmer ID (optional)"),
+    device_id: Optional[str] = Form(default=None, max_length=64, description="Anonymous browser id"),
     db: AsyncSession = Depends(get_db),
     ml: MLService = Depends(get_ml_service),
 ):
@@ -127,6 +128,7 @@ async def diagnose(
     try:
         submission = Submission(
             farmer_id=farmer_id,
+            device_id=device_id,
             image_path=f"uploads/{image_filename}",
             crop_variety_id=crop_variety_id or None,
             district_id=district_id or None,

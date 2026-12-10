@@ -149,6 +149,13 @@ class CropItem(BaseModel):
     translations: Optional[dict] = {}
 
 
+class DiseaseItem(BaseModel):
+    id: int
+    name: str
+    affected_crops: List[str]
+    translations: Optional[dict] = {}
+
+
 class DiseaseDetailResponse(BaseModel):
     id: int
     name: str

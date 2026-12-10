@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
 from app.db.database import get_db
-from app.models.models import Feedback, Diagnosis, Submission, District
+from app.models.models import Feedback, Diagnosis, Disease, Submission, District
 from app.schemas.schemas import FeedbackRequest, FeedbackResponse
 from app.config import settings
 
@@ -39,7 +39,13 @@ async def submit_feedback(
         select(Feedback).where(Feedback.diagnosis_id == request.diagnosis_id)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Feedback already submitted for this diagnosis")
+        raise HTTPException(status_code=409, detail="Feedback already submitted for this diagnosis")
+
+    if request.corrected_disease_id is not None:
+        if request.is_correct:
+            raise HTTPException(status_code=400, detail="A correct diagnosis has no corrected disease.")
+        if not await db.get(Disease, request.corrected_disease_id):
+            raise HTTPException(status_code=400, detail="Unknown disease.")
 
     # Create feedback
     feedback = Feedback(
