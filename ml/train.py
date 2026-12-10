@@ -23,7 +23,7 @@ from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from ml.classes import CLASSES
 from ml.data import IMAGE_SIZE, REPO_ROOT, ManifestDataset, eval_transforms, read_manifest, train_transforms
-from ml.models.classifier import ARCH, build_classifier
+from ml.models.classifier import ARCH, build_classifier, load_classifier
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -78,6 +78,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int, default=0, help="use only the first N images of each split")
     parser.add_argument("--no-pretrained", action="store_true", help="skip the ImageNet weights download")
+    parser.add_argument("--init", type=Path, help="start from this checkpoint instead of ImageNet weights")
     args = parser.parse_args()
 
     train_entries = read_manifest(args.manifests / "train.json")
@@ -98,7 +99,10 @@ def main() -> None:
         shuffle=False, num_workers=args.workers, pin_memory=device.type == "cuda",
     )
 
-    model = build_classifier(len(CLASSES), pretrained=not args.no_pretrained).to(device)
+    if args.init:
+        model, _ = load_classifier(args.init, device)
+    else:
+        model = build_classifier(len(CLASSES), pretrained=not args.no_pretrained).to(device)
     criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
