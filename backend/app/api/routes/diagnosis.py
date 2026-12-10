@@ -71,6 +71,7 @@ def _build_response(submission: Submission, diagnosis: Diagnosis, severity: Opti
         ],
         precautions=ml.get_precautions(disease_id),
         prevention_tips=ml.get_prevention_tips(disease_id),
+        advice_translations=ml.get_advice_translations(disease_id),
         model_type=diagnosis.model_type or "",
         translations=disease_info.get("translations", {}),
         created_at=diagnosis.created_at,

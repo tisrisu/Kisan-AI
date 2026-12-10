@@ -73,6 +73,8 @@ class DiagnoseResponse(BaseModel):
     medications: List[MedicationItem]
     precautions: List[str]
     prevention_tips: List[str]
+    # {"hi": {"prevention_tips": [...], "precautions": [...]}, ...}
+    advice_translations: dict = {}
 
     # Model info
     model_type: str  # base or district_specific

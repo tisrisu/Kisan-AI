@@ -31,6 +31,10 @@ def test_diagnose_saves_and_can_be_fetched(client, use_engine, leaf_jpeg):
     assert body["precautions"]
     assert body["prevention_tips"]
     assert body["model_type"] == "fusion_base"
+    for lang in ("hi", "te", "ta"):
+        advice = body["advice_translations"][lang]
+        assert len(advice["prevention_tips"]) == len(body["prevention_tips"])
+        assert len(advice["precautions"]) == len(body["precautions"])
 
     # The client's filename never reaches the disk.
     assert all(re.fullmatch(r"[0-9a-f]{32}\.(jpg|png)", name) for name in uploads())

@@ -25,6 +25,34 @@ SPRAY_PRECAUTIONS = [
     "Contact your nearest KVK or agriculture officer if the disease keeps spreading.",
 ]
 
+# The same advice, line for line, in the other UI languages.
+SPRAY_PRECAUTIONS_TRANSLATIONS = {
+    "hi": [
+        "दवा के लेबल को पढ़ें। उसमें लिखी मात्रा और कटाई से पहले के इंतज़ार के दिनों का पालन करें।",
+        "दवा घोलते और छिड़कते समय दस्ताने, मास्क और पूरी बाँह के कपड़े पहनें।",
+        "तेज़ हवा में या बारिश से ठीक पहले छिड़काव न करें।",
+        "छिड़काव को तालाब, नहर और कुएँ से दूर रखें।",
+        "छिड़काव के बाद हाथ और कपड़े धोएँ। दवाएँ बच्चों और खाने से दूर रखें।",
+        "रोग फैलता रहे तो नज़दीकी कृषि विज्ञान केंद्र या कृषि अधिकारी से संपर्क करें।",
+    ],
+    "te": [
+        "మందు లేబుల్ చదవండి. అందులో చెప్పిన మోతాదును, కోతకు ముందు ఆగాల్సిన రోజులను పాటించండి.",
+        "మందు కలిపేటప్పుడు, పిచికారీ చేసేటప్పుడు చేతి తొడుగులు, మాస్క్, పొడవు చేతుల బట్టలు వేసుకోండి.",
+        "గాలి బలంగా ఉన్నప్పుడు లేదా వర్షం పడే ముందు పిచికారీ చేయవద్దు.",
+        "చెరువులు, కాలువలు, బావులకు మందు తగలకుండా చూడండి.",
+        "పిచికారీ తర్వాత చేతులు, బట్టలు ఉతుక్కోండి. మందులను పిల్లలకు, ఆహారానికి దూరంగా ఉంచండి.",
+        "తెగులు వ్యాపిస్తూనే ఉంటే దగ్గరి కృషి విజ్ఞాన కేంద్రాన్ని లేదా వ్యవసాయ అధికారిని సంప్రదించండి.",
+    ],
+    "ta": [
+        "மருந்தின் லேபிளைப் படியுங்கள். அதில் உள்ள அளவையும் அறுவடைக்கு முன் காத்திருக்க வேண்டிய நாட்களையும் பின்பற்றுங்கள்.",
+        "மருந்து கலக்கும்போதும் தெளிக்கும்போதும் கையுறை, முகக்கவசம், முழுக்கை ஆடை அணியுங்கள்.",
+        "பலத்த காற்றிலோ மழைக்குச் சற்று முன்போ தெளிக்காதீர்கள்.",
+        "குளம், கால்வாய், கிணறு ஆகியவற்றில் மருந்து படாமல் பாருங்கள்.",
+        "தெளித்த பின் கைகளையும் ஆடைகளையும் கழுவுங்கள். மருந்துகளைக் குழந்தைகளுக்கும் உணவுக்கும் எட்டாத இடத்தில் வையுங்கள்.",
+        "நோய் தொடர்ந்து பரவினால் அருகிலுள்ள வேளாண் அறிவியல் நிலையம் அல்லது வேளாண் அலுவலரைத் தொடர்பு கொள்ளுங்கள்.",
+    ],
+}
+
 
 class ModelUnavailable(RuntimeError):
     """The model checkpoint is missing or could not be loaded."""
@@ -108,6 +136,18 @@ class MLService:
     def get_prevention_tips(self, disease_id: int) -> list:
         """Per-disease prevention advice from diseases.json, empty until it is sourced."""
         return list(self._diseases.get(disease_id, {}).get("prevention", []))
+
+    def get_advice_translations(self, disease_id: int) -> dict:
+        """Prevention tips and precautions per language code, in the same order as the English lists."""
+        prevention = self._diseases.get(disease_id, {}).get("prevention_translations", {})
+        has_meds = bool(self.get_medications(disease_id))
+        return {
+            lang: {
+                "prevention_tips": list(prevention.get(lang, [])),
+                "precautions": list(lines) if has_meds else [],
+            }
+            for lang, lines in SPRAY_PRECAUTIONS_TRANSLATIONS.items()
+        }
 
 
 _service = None

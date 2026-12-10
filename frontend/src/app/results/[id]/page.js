@@ -81,6 +81,9 @@ export default function ResultsPage() {
   const diseaseName = result.translations?.[lang] || result.disease_name;
   const others = result.predictions?.slice(1) || [];
   const meds = result.medications || [];
+  const advice = result.advice_translations?.[lang];
+  const preventionTips = advice?.prevention_tips?.length ? advice.prevention_tips : result.prevention_tips || [];
+  const precautions = advice?.precautions?.length ? advice.precautions : result.precautions || [];
 
   return (
     <div className="wrap page">
@@ -169,28 +172,28 @@ export default function ResultsPage() {
         )}
       </section>
 
-      {result.prevention_tips?.length > 0 && (
+      {preventionTips.length > 0 && (
         <section className="section panel">
           <h2>
             <Icon name="shield" />
             {t("prevention")}
           </h2>
           <ul className="list">
-            {result.prevention_tips.map((tip, idx) => (
+            {preventionTips.map((tip, idx) => (
               <li key={idx}>{tip}</li>
             ))}
           </ul>
         </section>
       )}
 
-      {result.precautions?.length > 0 && (
+      {precautions.length > 0 && (
         <section className="section panel">
           <h2>
             <Icon name="alert" />
             {t("precautions")}
           </h2>
           <ul className="list">
-            {result.precautions.map((p, idx) => (
+            {precautions.map((p, idx) => (
               <li key={idx}>{p}</li>
             ))}
           </ul>
