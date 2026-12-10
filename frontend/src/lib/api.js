@@ -2,7 +2,13 @@
  * KisanAI — API Client
  */
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+// Without a configured URL, use port 8000 on whatever host served the page, so a phone
+// opening http://<pc-ip>:3000 reaches the API on the same PC instead of itself.
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== "undefined"
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api/v1`
+    : "http://localhost:8000/api/v1");
 
 // The crops the v1 model was trained on. Other crops in the database are hidden.
 export const V1_CROPS = ["Rice", "Wheat", "Potato"];
@@ -19,7 +25,8 @@ class ApiClient {
   async request(endpoint, options = {}) {
     const config = { ...options, headers: { ...options.headers } };
     // FormData sets its own Content-Type with the boundary.
-    if (!(options.body instanceof FormData)) {
+    // Only JSON bodies get the header: a GET without it needs no CORS preflight.
+    if (options.body && !(options.body instanceof FormData)) {
       config.headers["Content-Type"] = "application/json";
     }
 

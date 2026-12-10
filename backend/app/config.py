@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
+    # Also allow pages opened from another device on the home or office network (10.x, 172.16-31.x, 192.168.x).
+    CORS_ORIGIN_REGEX: str = r"http://(10\.\d+|172\.(1[6-9]|2\d|3[01])|192\.168)\.\d+\.\d+(:\d+)?"
 
     # Below this top-prediction confidence (percent) the answer is flagged as uncertain.
     # Picked from ml.evaluate on the held-out test split (within crop): at 70 the model

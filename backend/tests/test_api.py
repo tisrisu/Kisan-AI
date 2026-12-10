@@ -107,6 +107,15 @@ def test_feedback(client, use_engine, leaf_jpeg):
     assert send(is_correct=True).status_code == 409
 
 
+def test_cors_allows_a_phone_on_the_local_network(client):
+    preflight = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    ok = client.options(f"{API}/feedback", headers={"Origin": "http://192.168.1.20:3000", **preflight})
+    assert ok.status_code == 200
+    assert ok.headers["access-control-allow-origin"] == "http://192.168.1.20:3000"
+    bad = client.options(f"{API}/feedback", headers={"Origin": "http://evil.example", **preflight})
+    assert bad.status_code == 400
+
+
 def test_disease_list(client, use_engine):
     use_engine(None)
     diseases = client.get(f"{API}/diseases").json()
