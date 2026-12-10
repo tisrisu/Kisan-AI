@@ -345,8 +345,8 @@ Goal: every screen shows real data or a clear error.
 
 Goal: verified field photos improve the model.
 
-- [ ] **Dev**: add a verified flag to feedback, set by a reviewer, separate from the farmer's answer. Only verified items count toward retraining.
-- [ ] **Dev**: add a small reviewer page or script to verify or correct submitted labels.
+- [x] **Dev**: add a verified flag to feedback, set by a reviewer, separate from the farmer's answer. Only verified items count toward retraining.
+- [x] **Dev**: add a small reviewer page or script to verify or correct submitted labels. Done as `backend/review.py`.
 - [ ] **Dev**: write `ml/export_feedback.py`. It turns verified submissions into a training manifest.
 - [ ] **Dev**: retraining script: base data plus verified field data. Always eval on the field set and refuse to replace the live model if accuracy drops.
 - [ ] **Owner**: do the reviewing, run retraining when there is enough new data.

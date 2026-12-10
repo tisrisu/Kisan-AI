@@ -207,6 +207,14 @@ class Feedback(Base):
     corrected_severity = Column(String(20), nullable=True)
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=utcnow)
+    # Set by a reviewer (backend/review.py), never by the farmer. Only rows with
+    # verified=True and a verified_disease_id go into retraining.
+    # reviewed_at null: not reviewed yet. verified False: photo rejected.
+    verified = Column(Boolean, nullable=True, default=False)
+    verified_disease_id = Column(Integer, ForeignKey("diseases.id"), nullable=True)
+    review_note = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
 
     diagnosis = relationship("Diagnosis", back_populates="feedback")
-    corrected_disease = relationship("Disease")
+    corrected_disease = relationship("Disease", foreign_keys=[corrected_disease_id])
+    verified_disease = relationship("Disease", foreign_keys=[verified_disease_id])

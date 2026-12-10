@@ -24,8 +24,8 @@ async def submit_feedback(
 ):
     """
     Submit feedback on a diagnosis.
-    Farmer confirms or corrects the AI diagnosis.
-    Verified data feeds back into the district's training set.
+    The farmer confirms or corrects the diagnosis. A reviewer checks the
+    label later with backend/review.py before it can be used for training.
     """
     # Verify diagnosis exists
     result = await db.execute(select(Diagnosis).where(Diagnosis.id == request.diagnosis_id))
@@ -57,28 +57,16 @@ async def submit_feedback(
     )
     db.add(feedback)
 
-    # Update district submission count
-    submission = await db.execute(
-        select(Submission).where(Submission.id == diagnosis.submission_id)
-    )
-    sub = submission.scalar_one_or_none()
-    district_count = 0
-    fine_tune_eligible = False
-
-    if sub and sub.district_id:
-        district = await db.execute(select(District).where(District.id == sub.district_id))
-        dist = district.scalar_one_or_none()
-        if dist:
-            dist.submission_count = (dist.submission_count or 0) + 1
-            district_count = dist.submission_count
-            fine_tune_eligible = district_count >= settings.MIN_SUBMISSIONS_FOR_FINETUNE
+    # The district count only grows when a reviewer verifies the label (backend/review.py).
+    sub = await db.get(Submission, diagnosis.submission_id)
+    dist = await db.get(District, sub.district_id) if sub and sub.district_id else None
+    district_count = (dist.submission_count or 0) if dist else 0
+    fine_tune_eligible = district_count >= settings.MIN_SUBMISSIONS_FOR_FINETUNE
 
     await db.commit()
     await db.refresh(feedback)
 
-    message = "Thank you for your feedback!"
-    if fine_tune_eligible:
-        message += f" District has {district_count} verified submissions — eligible for model fine-tuning!"
+    message = "Thank you for your feedback."
 
     return FeedbackResponse(
         id=feedback.id,

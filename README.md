@@ -32,7 +32,8 @@ Symptom text, district and season are stored with each check but not used by the
 1. The diagnose page (`frontend/src/app/diagnose/page.js`) shrinks the photo in the browser and posts it to `POST /api/v1/diagnose` with the crop, district, season and optional symptom text.
 2. The backend (`backend/app/api/routes/diagnosis.py`) saves the photo, runs the model through `MLService`, adds names, treatments and prevention tips from `data/knowledge_base/`, and stores the check.
 3. The results page (`/results/<id>`) loads the check with `GET /api/v1/diagnoses/<id>` and asks the farmer whether the answer was right. That answer is saved with `POST /api/v1/feedback`.
-4. Past checks are listed on `/history`. Without an account they are tied to a random id kept in the browser. With an account they are tied to the farmer.
+4. A reviewer looks at the photo and confirms the label or rejects the photo with `backend/review.py` (run from `backend/`: `python review.py list`, `verify FEEDBACK_ID DISEASE_ID`, `reject FEEDBACK_ID`). Only verified labels will be used for retraining.
+5. Past checks are listed on `/history`. Without an account they are tied to a random id kept in the browser. With an account they are tied to the farmer.
 
 If no trained model is found, `/diagnose` returns 503 and the page says the service is not ready. It does not make up a result.
 
@@ -46,6 +47,7 @@ Optional. A farmer signs up with a mobile number and a 4-digit PIN; no SMS is se
 backend/            FastAPI app, async SQLAlchemy, SQLite by default
   app/api/routes/   auth, diagnosis, feedback, history and lookup endpoints
   app/services/     model loading and inference, PIN and session helpers
+  review.py         command-line review of farmer feedback
   tests/            pytest suite (stub model, temp database)
 frontend/           Next.js 15 app router, plain JavaScript and CSS
   src/app/          home, diagnose, results, history, account, about
