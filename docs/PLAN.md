@@ -358,7 +358,7 @@ Goal: verified field photos improve the model.
 
 Goal: anyone can run it with one command, and it can go on a server.
 
-- [ ] **Dev**: write the backend and frontend Dockerfiles. Trim the compose file to what v1 uses (backend, frontend, Postgres). Fix the volume layout.
+- [x] **Dev**: write the backend and frontend Dockerfiles. Trim the compose file to what v1 uses (backend, frontend, Postgres). Fix the volume layout. Done: the backend image is built from the repo root with CPU-only torch, and the model folder is mounted read-only. A diagnosis, feedback, history and `review.py list` were checked against Postgres.
 - [ ] **Dev**: add Alembic migrations, and replace `create_all` outside tests.
 - [ ] **Dev**: write a CI workflow that runs lint, pytest and the frontend build.
 - [ ] **Owner**: choose hosting. Set the secrets and set up the GitHub repo/CI.

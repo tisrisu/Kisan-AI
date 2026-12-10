@@ -1,117 +1,51 @@
-version: '3.9'
-
-# ─────────────────────────────────────────────
-# KisanAI — Full-stack Docker Compose
+# KisanAI: API on http://localhost:8000, web app on http://localhost:3000.
 #
-# Services:
-#   backend   FastAPI app  → http://localhost:8000
-#   frontend  Next.js app  → http://localhost:3000
-#   postgres  PostgreSQL   → port 5432 (internal)
-#   redis     Redis cache  → port 6379 (internal)
-#   minio     Object store → port 9000/9001
+#   cp .env.example .env     # then set a real POSTGRES_PASSWORD
+#   docker compose up --build
 #
-# Create a .env file from .env.example before running:
-#   cp .env.example .env && docker-compose up --build
-# ─────────────────────────────────────────────
+# The model is read from ./models/base/best_model.pth on the host. Without it
+# the app runs, but /diagnose returns 503.
 
 services:
-
-  # ── Backend ──────────────────────────────────
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: kisanai-backend
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      REDIS_URL: redis://redis:6379/0
-      MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
-      MODEL_DIR: /app/models
-      KNOWLEDGE_BASE_DIR: /app/data/knowledge_base
-      CORS_ORIGINS: '["http://localhost:3000","http://frontend:3000"]'
     ports:
       - "8000:8000"
     volumes:
       - ./models:/app/models:ro
-      - ./data:/app/data:ro
-      - uploads_data:/app/data/uploads
+      - uploads:/app/data/uploads
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # ── Frontend ─────────────────────────────────
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: kisanai-frontend
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
+    build: ./frontend
     ports:
       - "3000:3000"
     depends_on:
       - backend
     restart: unless-stopped
 
-  # ── PostgreSQL ───────────────────────────────
   postgres:
     image: postgres:16-alpine
-    container_name: kisanai-postgres
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  # ── Redis ────────────────────────────────────
-  redis:
-    image: redis:7-alpine
-    container_name: kisanai-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  # ── MinIO ────────────────────────────────────
-  minio:
-    image: minio/minio:latest
-    container_name: kisanai-minio
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio_data:/data
-    command: server /data --console-address ":9001"
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -119,6 +53,4 @@ services:
 
 volumes:
   postgres_data:
-  redis_data:
-  minio_data:
-  uploads_data:
+  uploads:

@@ -9,7 +9,7 @@ Work in progress. It runs end to end on a local machine, but it is not ready for
 - The model has only been tested on images from public datasets, not on photos from Indian farms. See `docs/results/README.md`.
 - The treatment advice is drafted from the NIPHM IPM packages and still needs sign-off from a plant pathologist (`data/knowledge_base/REVIEW.md`).
 - The trained weights (`models/base/best_model.pth`) are not in the repo.
-- Docker files and deployment are not written yet.
+- It runs in Docker on one machine, but it has not been deployed to a server yet.
 
 The plan, by phase, is in `docs/PLAN.md`.
 
@@ -80,6 +80,21 @@ Open http://localhost:3000. API docs are at http://localhost:8000/docs. To try i
 The database (`backend/kisanai.db`) is created and filled from `data/knowledge_base/` on first start. Edits to the JSON files only show up after deleting the database.
 
 On Windows, set `PYTHONIOENCODING=utf-8` before printing knowledge base text in a console, or the Indic scripts fail to print.
+
+## Running it with Docker
+
+Runs the API, the web app and a Postgres database. You still need the checkpoint at `models/base/best_model.pth`; it is mounted into the API container, not built into the image.
+
+```
+cp .env.example .env              # then set a real POSTGRES_PASSWORD
+docker compose up --build
+```
+
+The web app is on http://localhost:3000 and the API on http://localhost:8000. The database is filled from `data/knowledge_base/` on first start and kept in the `postgres_data` volume, so JSON edits need `docker compose down -v` first (this deletes all stored checks). Uploaded photos are kept in the `uploads` volume. To review feedback inside the stack:
+
+```
+docker compose exec backend python review.py list
+```
 
 ## Tests and checks
 
