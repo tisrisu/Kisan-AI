@@ -247,7 +247,7 @@ Goal: agree on the scope, and get the repo into a clean state.
 
 - [ ] **Owner**: go through 1.2 and mark each suggestion accept, reject or change. (Crops, datasets and the training machine are already decided above.)
 - [ ] **Owner**: email the John Innes Centre for the full wheat set. Find the KVK or SAU reviewer.
-- [ ] **Owner**: set up a Python venv on the laptop with the CUDA build of torch.
+- [x] **Owner**: set up a Python venv on the laptop with the CUDA build of torch.
 - [x] **Dev**: untrack the files listed under repo hygiene (`git rm --cached ...`).
 - [x] **Dev**: tidy `.gitignore` and the README so it describes what really runs. Remove the empty adapter README and the stray adapter from the repo (the weights file stays on disk, ignored).
 - [x] **Dev**: rewrite `diseases.json` to the 12-class list above. Trim `crops.json` to rice, wheat and potato varieties. Remap `medications.json` to the new ids, with `source: null` and `verified: false` on every entry. Streptomycin for bacterial leaf blight was dropped: antibiotic use on crops is being phased out in India, so confirm with CIB&RC before adding anything back.
@@ -278,7 +278,7 @@ Goal: the API runs, never fakes a result, and has tests.
   - replace `datetime.utcnow`.
 - [x] **Dev**: add a pytest suite for the routes. It uses a temp SQLite DB and a stub model, so it runs without weights.
   - Run it from `backend/` with `pytest`.
-- [ ] **Owner**: run the tests locally.
+- [x] **Owner**: run the tests locally.
 
 **Done when** `pytest` passes, and with no model present `/diagnose` returns 503 instead of Rice Blast.
 
@@ -329,14 +329,14 @@ First results (held-out test split, 1,838 photos, best epoch 18 of an early-stop
 
 Goal: every screen shows real data or a clear error.
 
-- [ ] **Dev**: remove all demo constants and silent fallbacks. Show real loading and error states.
-- [ ] **Dev**: load districts and crops from the API. Filter the crop list to the v1 crops.
-- [ ] **Dev**: resize and compress the photo in the browser before upload.
-- [ ] **Dev**: make the results page fetch by id, so links work after a reload.
-- [ ] **Dev**: wire the feedback buttons. On "wrong", let the farmer pick the correct disease or "don't know".
-- [ ] **Dev**: build history from the API, using the anonymous device id. Show real dashboard numbers or remove the dashboard.
-- [ ] **Dev**: show the low-confidence message, the medication disclaimer and the KVK referral.
-- [ ] **Dev**: fix lint errors. Check that every new string has HI/TE/TA entries.
+- [x] **Dev**: remove all demo constants and silent fallbacks. Show real loading and error states.
+- [x] **Dev**: load districts and crops from the API. Filter the crop list to the v1 crops.
+- [x] **Dev**: resize and compress the photo in the browser before upload.
+- [x] **Dev**: make the results page fetch by id, so links work after a reload.
+- [x] **Dev**: wire the feedback buttons. On "wrong", let the farmer pick the correct disease or "don't know".
+- [x] **Dev**: build history from the API, using the anonymous device id. Show real dashboard numbers or remove the dashboard.
+- [x] **Dev**: show the low-confidence message, the medication disclaimer and the KVK referral.
+- [x] **Dev**: fix lint errors. Check that every new string has HI/TE/TA entries.
 - [ ] **Owner**: get the translations checked by native speakers. Click through the app on a phone.
 
 **Done when** a full diagnose, results, feedback and history round trip works in the browser against the real API.
