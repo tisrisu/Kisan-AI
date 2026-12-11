@@ -360,7 +360,7 @@ Goal: anyone can run it with one command, and it can go on a server.
 
 - [x] **Dev**: write the backend and frontend Dockerfiles. Trim the compose file to what v1 uses (backend, frontend, Postgres). Fix the volume layout. Done: the backend image is built from the repo root with CPU-only torch, and the model folder is mounted read-only. A diagnosis, feedback, history and `review.py list` were checked against Postgres.
 - [x] **Dev**: add Alembic migrations, and replace `create_all` outside tests. Done: `backend/migrations/`, with `0001` as the baseline. Startup runs `upgrade head`. A database made by the old `create_all` code gets its missing columns added and is stamped `0001`; this was checked on SQLite and Postgres.
-- [ ] **Dev**: write a CI workflow that runs lint, pytest and the frontend build.
+- [x] **Dev**: write a CI workflow that runs lint, pytest and the frontend build. Done as `.github/workflows/ci.yml`. It also checks that the migrations match the models. It has not run on GitHub yet; it first runs after a push.
 - [ ] **Owner**: choose hosting. Set the secrets and set up the GitHub repo/CI.
 - [ ] **Dev**: write a short deploy section in the README.
 - [ ] **Owner**: deploy.
