@@ -371,7 +371,8 @@ Goal: anyone can run it with one command, and it can go on a server.
 - [x] **Dev**: write a CI workflow that runs lint, pytest and the frontend build. Done as `.github/workflows/ci.yml`. It also checks that the migrations match the models. It runs on every push and is green on GitHub.
 - [ ] **Owner**: choose hosting. Set the secrets and set up the GitHub repo/CI.
 - [x] **Dev**: write a short deploy section in the README. Done: "Putting it on a server" covers a Caddy reverse proxy, the firewall, updates and backups. The frontend now takes `NEXT_PUBLIC_API_URL` as a build arg, so the page and the API can share one HTTPS domain. Not yet tried on a real server.
-- [ ] **Owner**: deploy.
+- [x] **Dev**: limits for a hosted copy. Done: at most 30 checks per client address per hour (429 after that), and request bodies over 11 MB are refused (413) before they are read. The results page warns when a dose has not been reviewed (`verified: false` in `medications.json`), which today is every dose. Photos are already shrunk to 1024px in the browser before upload.
+- [ ] **Owner**: deploy. Decided December 2026: a private demo first (unlisted link, login or shared password), no public launch until the reviewer, the field trial and the consent text are done. Reasons in `docs/LATER_PLANS.md`.
 
 **Done when** `docker compose up` brings up a working app from a clean clone, and CI is green.
 
