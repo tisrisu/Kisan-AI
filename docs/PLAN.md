@@ -362,7 +362,7 @@ Goal: anyone can run it with one command, and it can go on a server.
 - [x] **Dev**: add Alembic migrations, and replace `create_all` outside tests. Done: `backend/migrations/`, with `0001` as the baseline. Startup runs `upgrade head`. A database made by the old `create_all` code gets its missing columns added and is stamped `0001`; this was checked on SQLite and Postgres.
 - [x] **Dev**: write a CI workflow that runs lint, pytest and the frontend build. Done as `.github/workflows/ci.yml`. It also checks that the migrations match the models. It has not run on GitHub yet; it first runs after a push.
 - [ ] **Owner**: choose hosting. Set the secrets and set up the GitHub repo/CI.
-- [ ] **Dev**: write a short deploy section in the README.
+- [x] **Dev**: write a short deploy section in the README. Done: "Putting it on a server" covers a Caddy reverse proxy, the firewall, updates and backups. The frontend now takes `NEXT_PUBLIC_API_URL` as a build arg, so the page and the API can share one HTTPS domain. Not yet tried on a real server.
 - [ ] **Owner**: deploy.
 
 **Done when** `docker compose up` brings up a working app from a clean clone, and CI is green.
