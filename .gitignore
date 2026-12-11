@@ -36,6 +36,8 @@ frontend/.vercel/
 # ── ML model weights (large binary files) ────────────────────────
 # Commit adapter_config.json but NOT the heavy weight files
 models/base/*.pth
+# The served model ships with the repo so a fresh clone gives the same answers.
+!models/base/best_model.pth
 models/base/*.pt
 models/lora_adapters/**/*.safetensors
 models/lora_adapters/**/*.bin
