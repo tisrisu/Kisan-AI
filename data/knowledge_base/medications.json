@@ -13,7 +13,7 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for paddy blast at 300-400 g/ha, waiting period 30 days. Matches.",
     "verified": false
   },
   {
@@ -30,7 +30,7 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for paddy blast at 750 ml/ha, waiting period 60 days. Matches.",
     "verified": false
   },
   {
@@ -47,24 +47,7 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": "Not listed for the flowering stage in the source.",
-    "verified": false
-  },
-  {
-    "id": 4,
-    "disease_id": 2,
-    "name": "Mancozeb",
-    "dosage": "500 g per spray in the main field (nursery: 80 g per 20 cent)",
-    "application": "Foliar spray",
-    "frequency": "Spray when disease grade reaches 3; repeat after 15 days if needed",
-    "translations": {
-      "hi": "मैन्कोज़ेब",
-      "te": "మాంకోజెబ్",
-      "ta": "மான்கோசெப்"
-    },
-    "source": "TNAU Agritech Portal, rice brown spot management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_2.html",
-    "source_pdf_page": null,
-    "review_note": "Source gives no formulation and no area for the 500 g main-field dose. Confirm formulation and per-acre or per-ha rate.",
+    "review_note": "Not listed for the flowering stage in the source. CIB&RC: registered for paddy blast at 250-500 g/ha. Matches. No waiting period printed.",
     "verified": false
   },
   {
@@ -81,7 +64,7 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": "Source prints this dose three ways: 2000 g/ha, 2000 ml/ha and 200 g/ha. Confirm the correct rate.",
+    "review_note": "CIB&RC: 2000 per ha (60 g a.i.) in 750 l of water. The list prints 2000 gm; the product is a liquid, so 2000 ml/ha. No residue may remain on grain and straw 14 days before harvest.",
     "verified": false
   },
   {
@@ -98,14 +81,14 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for paddy sheath blight at 1000 ml/ha, waiting period 40 days. Matches.",
     "verified": false
   },
   {
     "id": 7,
     "disease_id": 3,
     "name": "Propiconazole 25% EC",
-    "dosage": "750 ml/ha",
+    "dosage": "500 ml/ha",
     "application": "Foliar spray",
     "frequency": "Vegetative to flowering stages",
     "translations": {
@@ -115,7 +98,7 @@
     },
     "source": "NCIPM, DPPQS and NIPHM, Integrated Pest Management Package for Rice (2014). https://www.niphm.gov.in/IPMPackages/Rice.pdf",
     "source_pdf_page": 27,
-    "review_note": null,
+    "review_note": "Dose taken from the CIB&RC label (500 ml/ha, 125 g a.i., in 750 l of water, waiting period 30 days). The rice package prints 750 ml/ha, which is above the label and may be the water volume misread.",
     "verified": false
   },
   {
@@ -132,7 +115,7 @@
     },
     "source": "TNAU Agritech Portal, rice tungro management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_4.html",
     "source_pdf_page": null,
-    "review_note": "Controls the vector only. Infected plants do not recover.",
+    "review_note": "Controls the vector only. Infected plants do not recover. CIB&RC: Thiamethoxam 25% WG registered on paddy for green leafhopper at 100 g/ha, waiting period 14 days. Matches.",
     "verified": false
   },
   {
@@ -149,7 +132,7 @@
     },
     "source": "TNAU Agritech Portal, rice tungro management. https://agritech.tnau.ac.in/crop_protection/rice_diseases/another%20methods_rice_4.html",
     "source_pdf_page": null,
-    "review_note": "Controls the vector only. Infected plants do not recover.",
+    "review_note": "Controls the vector only. Infected plants do not recover. CIB&RC: registered on paddy for green leafhopper at 100-125 ml/ha, waiting period 40 days. Matches.",
     "verified": false
   },
   {
@@ -166,24 +149,24 @@
     },
     "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
     "source_pdf_page": 29,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for wheat yellow (stripe) rust at 500 ml/ha in 750 l of water, waiting period 30 days. 200 ml/acre is about 495 ml/ha, so the dose matches. The label water volume (about 300 l/acre) is above the source's 200 l/acre.",
     "verified": false
   },
   {
     "id": 11,
     "disease_id": 6,
-    "name": "Tebuconazole 25% EC",
-    "dosage": "200 ml in 200 l of water per acre",
+    "name": "Tebuconazole 25% WG",
+    "dosage": "750 g/ha (about 300 g/acre) in 500 l of water",
     "application": "Foliar spray",
     "frequency": "Not stated in source",
     "translations": {
-      "hi": "टेबुकोनाज़ोल 25% EC",
-      "te": "టెబుకోనజోల్ 25% EC",
-      "ta": "டெபுகோனசோல் 25% EC"
+      "hi": "टेबुकोनाज़ोल 25% WG",
+      "te": "టెబుకోనజోల్ 25% WG",
+      "ta": "டெபுகோனசோல் 25% WG"
     },
-    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
-    "source_pdf_page": 29,
-    "review_note": null,
+    "source": "CIB&RC, Major uses of pesticides: fungicides, as on 30.09.2026. https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf",
+    "source_pdf_page": 37,
+    "review_note": "The wheat package lists Tebuconazole 25% EC at 200 ml/acre, but CIB&RC registers no 25% EC. Replaced with the registered 25% WG label: 750 g/ha, waiting period 41 days.",
     "verified": false
   },
   {
@@ -200,24 +183,7 @@
     },
     "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
     "source_pdf_page": 29,
-    "review_note": null,
-    "verified": false
-  },
-  {
-    "id": 13,
-    "disease_id": 7,
-    "name": "Tebuconazole 25% EC",
-    "dosage": "200 ml in 200 l of water per acre",
-    "application": "Foliar spray",
-    "frequency": "Not stated in source",
-    "translations": {
-      "hi": "टेबुकोनाज़ोल 25% EC",
-      "te": "టెబుకోనజోల్ 25% EC",
-      "ta": "டெபுகோனசோல் 25% EC"
-    },
-    "source": "NIPHM, AESA based IPM - Wheat. https://www.niphm.gov.in/IPMPackages/Wheat.pdf",
-    "source_pdf_page": 29,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for wheat brown (leaf) rust at 500 ml/ha in 750 l of water, waiting period 30 days. 200 ml/acre is about 495 ml/ha, so the dose matches. The label water volume (about 300 l/acre) is above the source's 200 l/acre.",
     "verified": false
   },
   {
@@ -234,7 +200,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 29,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for potato early blight at 1.5-2 kg/ha (600-800 g/acre). Matches. No waiting period printed.",
     "verified": false
   },
   {
@@ -251,7 +217,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 29,
-    "review_note": null,
+    "review_note": "CIB&RC: registered for potato early and late blight at 875-1250 g/ha (about 350-505 g/acre), waiting period 14 days. Matches. The source's 14-day second spray equals the label waiting period and may be copied from that column.",
     "verified": false
   },
   {
@@ -268,7 +234,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 30,
-    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. CIB&RC registers Mancozeb 75% WP for potato late blight at 1.5-2 kg/ha (600-800 g/acre), which matches and supports reading the list as late blight.",
     "verified": false
   },
   {
@@ -285,7 +251,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 30,
-    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. CIB&RC: registered for potato late blight at 1500 g/ha (about 600 g/acre), waiting period 10 days. The top of the source range, 800 g/acre, is above the label. The source's 10-day second spray equals the label waiting period.",
     "verified": false
   },
   {
@@ -302,7 +268,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 30,
-    "review_note": "Source prints the rate as '@ 025% 1 Kg/ acre'. Confirm.",
+    "review_note": "CIB&RC: registered for potato late blight at 0.25% or 2500 g/ha (about 1 kg/acre), waiting period 24 days. Matches; the source's '025%' is 0.25%. The source's 24-day second spray equals the label waiting period and is likely that figure, not a spray interval.",
     "verified": false
   },
   {
@@ -319,7 +285,7 @@
     },
     "source": "NIPHM, AESA based IPM - Potato (2014). https://www.niphm.gov.in/IPMPackages/Potato.pdf",
     "source_pdf_page": 30,
-    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. Confirm it belongs to late blight.",
+    "review_note": "Late blight list continues on PDF page 30 beside other row labels in the layout. CIB&RC: registered for potato late blight at 1000 g/ha (about 405 g/acre), waiting period 16 days. Matches. The source's 16-day second spray equals the label waiting period.",
     "verified": false
   }
 ]
