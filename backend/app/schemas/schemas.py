@@ -65,6 +65,9 @@ class DiagnoseResponse(BaseModel):
     confidence: float
     low_confidence: bool  # below settings.CONFIDENCE_THRESHOLD: ask for a clearer photo
     severity: Optional[SeverityInfo] = None  # the v1 model has no severity output
+    # What the disease looks like, so the farmer can compare it with the plant.
+    description: Optional[str] = None
+    description_translations: dict = {}
 
     # Top predictions
     predictions: List[PredictionItem]

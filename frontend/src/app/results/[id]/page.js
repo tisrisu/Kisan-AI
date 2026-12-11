@@ -79,6 +79,7 @@ export default function ResultsPage() {
   const choices = diseases.filter((d) => d.id !== predictedId && d.affected_crops.includes(crop));
 
   const diseaseName = result.translations?.[lang] || result.disease_name;
+  const description = result.description_translations?.[lang] || result.description;
   const others = result.predictions?.slice(1) || [];
   const meds = result.medications || [];
   const advice = result.advice_translations?.[lang];
@@ -111,6 +112,15 @@ export default function ResultsPage() {
           <div className="meter" aria-hidden="true">
             <div style={{ width: `${result.confidence}%` }} />
           </div>
+
+          {description && (
+            <div style={{ marginTop: 16 }}>
+              <p className="small muted" style={{ marginBottom: 4 }}>
+                {t("looks_like")}
+              </p>
+              <p style={{ margin: 0 }}>{description}</p>
+            </div>
+          )}
 
           {result.severity && (
             <p style={{ marginTop: 12 }}>

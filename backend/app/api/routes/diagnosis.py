@@ -58,6 +58,8 @@ def _build_response(submission: Submission, diagnosis: Diagnosis, severity: Opti
         confidence=diagnosis.confidence,
         low_confidence=diagnosis.confidence < settings.CONFIDENCE_THRESHOLD,
         severity=SeverityInfo(**severity) if severity else None,
+        description=disease_info.get("description"),
+        description_translations=disease_info.get("description_translations", {}),
         predictions=[PredictionItem(**p) for p in diagnosis.top_predictions or []],
         medications=[
             MedicationItem(

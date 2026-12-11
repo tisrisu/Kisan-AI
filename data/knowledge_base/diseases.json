@@ -4,6 +4,11 @@
     "name": "Rice Blast",
     "scientific_name": "Magnaporthe oryzae",
     "description": "Fungal disease causing diamond-shaped lesions on leaves with gray-white centers and dark borders. Can destroy entire crops.",
+    "description_translations": {
+      "hi": "फफूंद से होने वाला रोग। पत्तियों पर हीरे के आकार के धब्बे, जिनका बीच का भाग धूसर-सफ़ेद और किनारे गहरे होते हैं। पूरी फसल नष्ट कर सकता है।",
+      "te": "శిలీంధ్రం వల్ల వచ్చే తెగులు. ఆకులపై వజ్రాకారపు మచ్చలు, మధ్యలో బూడిద-తెలుపు రంగు, అంచులు ముదురు రంగులో ఉంటాయి. మొత్తం పంటను నాశనం చేయగలదు.",
+      "ta": "பூஞ்சையால் வரும் நோய். இலைகளில் வைர வடிவப் புள்ளிகள், நடுவில் சாம்பல்-வெள்ளை நிறம், ஓரங்கள் கருமையாக இருக்கும். முழு பயிரையும் அழிக்கக்கூடும்."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -51,6 +56,11 @@
     "name": "Bacterial Leaf Blight",
     "scientific_name": "Xanthomonas oryzae pv. oryzae",
     "description": "Water-soaked lesions that turn yellow to white as they enlarge. Causes wilting of seedlings.",
+    "description_translations": {
+      "hi": "पत्तियों पर पानी से भीगे जैसे धब्बे, जो बढ़ने पर पीले से सफ़ेद हो जाते हैं। पौध मुरझा जाती है।",
+      "te": "ఆకులపై నీటిలో నానినట్లు కనిపించే మచ్చలు, పెరిగేకొద్దీ పసుపు నుండి తెలుపు రంగుకు మారుతాయి. నారు మొక్కలు వాడిపోతాయి.",
+      "ta": "இலைகளில் நீரில் நனைந்தது போன்ற புள்ளிகள், பெரிதாகும்போது மஞ்சளிலிருந்து வெள்ளையாக மாறும். நாற்றுகள் வாடிவிடும்."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -98,6 +108,11 @@
     "name": "Brown Spot",
     "scientific_name": "Cochliobolus miyabeanus",
     "description": "Brown oval spots on leaves, often with yellow halos. Causes grain discoloration.",
+    "description_translations": {
+      "hi": "पत्तियों पर भूरे अंडाकार धब्बे, अक्सर पीले घेरे के साथ। दानों का रंग बिगड़ जाता है।",
+      "te": "ఆకులపై గోధుమ రంగు అండాకారపు మచ్చలు, తరచుగా చుట్టూ పసుపు వలయంతో. గింజల రంగు మారుతుంది.",
+      "ta": "இலைகளில் பழுப்பு நிற முட்டை வடிவப் புள்ளிகள், பெரும்பாலும் மஞ்சள் வளையத்துடன். தானியங்களின் நிறம் மாறும்."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -142,6 +157,11 @@
     "name": "Sheath Blight",
     "scientific_name": "Rhizoctonia solani",
     "description": "Irregularly shaped lesions on leaf sheaths near the water line. Greenish-gray spots enlarge and turn white.",
+    "description_translations": {
+      "hi": "पानी की सतह के पास पत्ती के आवरण (शीथ) पर अनियमित आकार के धब्बे। हरे-धूसर धब्बे बढ़कर सफ़ेद हो जाते हैं।",
+      "te": "నీటి మట్టం దగ్గర ఆకు తొడుగులపై క్రమరహిత ఆకారపు మచ్చలు. ఆకుపచ్చ-బూడిద రంగు మచ్చలు పెద్దవై తెల్లగా మారుతాయి.",
+      "ta": "நீர்மட்டத்துக்கு அருகில் இலை உறைகளில் ஒழுங்கற்ற வடிவப் புள்ளிகள். பச்சை-சாம்பல் புள்ளிகள் பெரிதாகி வெள்ளையாக மாறும்."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -189,6 +209,11 @@
     "name": "Tungro",
     "scientific_name": "Rice tungro bacilliform virus and Rice tungro spherical virus",
     "description": "Leaves turn yellow to orange starting from the tip. Plants are stunted and produce fewer tillers. Spread by green leafhoppers.",
+    "description_translations": {
+      "hi": "पत्तियाँ सिरे से शुरू होकर पीली से नारंगी हो जाती हैं। पौधे बौने रह जाते हैं और कल्ले कम निकलते हैं। हरे फुदके (ग्रीन लीफहॉपर) से फैलता है।",
+      "te": "ఆకులు కొన నుండి మొదలై పసుపు నుండి నారింజ రంగుకు మారుతాయి. మొక్కలు పొట్టిగా ఉండి తక్కువ పిలకలు వేస్తాయి. పచ్చ దోమ (గ్రీన్ లీఫ్‌హాపర్) ద్వారా వ్యాపిస్తుంది.",
+      "ta": "இலைகள் நுனியிலிருந்து தொடங்கி மஞ்சளிலிருந்து ஆரஞ்சு நிறமாக மாறும். பயிர்கள் குட்டையாகி குறைவான தூர்களை விடும். பச்சைத் தத்துப்பூச்சியால் பரவுகிறது."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -236,6 +261,11 @@
     "name": "Healthy (Rice)",
     "scientific_name": null,
     "description": "No disease visible on this rice leaf.",
+    "description_translations": {
+      "hi": "इस धान की पत्ती पर कोई रोग नहीं दिखता।",
+      "te": "ఈ వరి ఆకుపై ఏ తెగులూ కనిపించడం లేదు.",
+      "ta": "இந்த நெல் இலையில் எந்த நோயும் தெரியவில்லை."
+    },
     "affected_crops": [
       "Rice"
     ],
@@ -273,6 +303,11 @@
     "name": "Wheat Rust (Yellow)",
     "scientific_name": "Puccinia striiformis",
     "description": "Yellow-orange pustules in stripes on leaves. Highly destructive in cool weather.",
+    "description_translations": {
+      "hi": "पत्तियों पर धारियों में पीले-नारंगी फफोले। ठंडे मौसम में बहुत नुकसान करता है।",
+      "te": "ఆకులపై చారలుగా పసుపు-నారింజ రంగు పొక్కులు. చల్లని వాతావరణంలో ఎక్కువ నష్టం చేస్తుంది.",
+      "ta": "இலைகளில் கோடுகளாக மஞ்சள்-ஆரஞ்சு நிறக் கொப்புளங்கள். குளிர்ந்த காலநிலையில் அதிக சேதம் ஏற்படுத்தும்."
+    },
     "affected_crops": [
       "Wheat"
     ],
@@ -320,6 +355,11 @@
     "name": "Wheat Rust (Brown)",
     "scientific_name": "Puccinia triticina",
     "description": "Circular brown-orange pustules scattered on leaf surface.",
+    "description_translations": {
+      "hi": "पत्ती की सतह पर बिखरे हुए गोल भूरे-नारंगी फफोले।",
+      "te": "ఆకు ఉపరితలంపై చెల్లాచెదురుగా గుండ్రని గోధుమ-నారింజ రంగు పొక్కులు.",
+      "ta": "இலையின் மேற்பரப்பில் சிதறிய வட்டமான பழுப்பு-ஆரஞ்சு நிறக் கொப்புளங்கள்."
+    },
     "affected_crops": [
       "Wheat"
     ],
@@ -363,6 +403,11 @@
     "name": "Healthy (Wheat)",
     "scientific_name": null,
     "description": "No disease visible on this wheat leaf.",
+    "description_translations": {
+      "hi": "इस गेहूँ की पत्ती पर कोई रोग नहीं दिखता।",
+      "te": "ఈ గోధుమ ఆకుపై ఏ తెగులూ కనిపించడం లేదు.",
+      "ta": "இந்த கோதுமை இலையில் எந்த நோயும் தெரியவில்லை."
+    },
     "affected_crops": [
       "Wheat"
     ],
@@ -396,6 +441,11 @@
     "name": "Early Blight",
     "scientific_name": "Alternaria solani",
     "description": "Dark brown concentric ring lesions (target spots) on older leaves. Progresses upward.",
+    "description_translations": {
+      "hi": "पुरानी पत्तियों पर गहरे भूरे धब्बे, जिनमें गोल छल्ले (निशाने जैसे) बने होते हैं। रोग नीचे से ऊपर की ओर बढ़ता है।",
+      "te": "పాత ఆకులపై వలయాలు ఉన్న (గురి లాంటి) ముదురు గోధుమ రంగు మచ్చలు. తెగులు కింది నుండి పైకి వ్యాపిస్తుంది.",
+      "ta": "முதிர்ந்த இலைகளில் வளையங்களுடன் (இலக்கு போன்ற) அடர் பழுப்புப் புள்ளிகள். நோய் கீழிருந்து மேல்நோக்கிப் பரவும்."
+    },
     "affected_crops": [
       "Potato"
     ],
@@ -443,6 +493,11 @@
     "name": "Late Blight",
     "scientific_name": "Phytophthora infestans",
     "description": "Water-soaked dark green to brown lesions on leaves. White fungal growth on leaf undersides. Can devastate crops rapidly.",
+    "description_translations": {
+      "hi": "पत्तियों पर पानी से भीगे जैसे गहरे हरे से भूरे धब्बे। पत्तियों के नीचे की ओर सफ़ेद फफूंद। फसल को बहुत जल्दी नष्ट कर सकता है।",
+      "te": "ఆకులపై నీటిలో నానినట్లు కనిపించే ముదురు ఆకుపచ్చ నుండి గోధుమ రంగు మచ్చలు. ఆకుల అడుగు భాగంలో తెల్లని బూజు. పంటను చాలా వేగంగా నాశనం చేయగలదు.",
+      "ta": "இலைகளில் நீரில் நனைந்தது போன்ற அடர் பச்சையிலிருந்து பழுப்பு நிறப் புள்ளிகள். இலைகளின் அடிப்பகுதியில் வெள்ளை பூஞ்சை வளர்ச்சி. பயிரை மிக விரைவாக அழிக்கக்கூடும்."
+    },
     "affected_crops": [
       "Potato"
     ],
@@ -495,6 +550,11 @@
     "name": "Healthy (Potato)",
     "scientific_name": null,
     "description": "No disease visible on this potato leaf.",
+    "description_translations": {
+      "hi": "इस आलू की पत्ती पर कोई रोग नहीं दिखता।",
+      "te": "ఈ బంగాళాదుంప ఆకుపై ఏ తెగులూ కనిపించడం లేదు.",
+      "ta": "இந்த உருளைக்கிழங்கு இலையில் எந்த நோயும் தெரியவில்லை."
+    },
     "affected_crops": [
       "Potato"
     ],

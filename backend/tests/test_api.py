@@ -31,7 +31,9 @@ def test_diagnose_saves_and_can_be_fetched(client, use_engine, leaf_jpeg):
     assert body["precautions"]
     assert body["prevention_tips"]
     assert body["model_type"] == "fusion_base"
+    assert "diamond-shaped" in body["description"]
     for lang in ("hi", "te", "ta"):
+        assert body["description_translations"][lang]
         advice = body["advice_translations"][lang]
         assert len(advice["prevention_tips"]) == len(body["prevention_tips"])
         assert len(advice["precautions"]) == len(body["precautions"])

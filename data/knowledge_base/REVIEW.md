@@ -52,6 +52,7 @@ All other entries match the label dose within the unit conversion (1 acre = 0.40
 ## Not checked yet
 
 - **Translations.** The Hindi, Telugu and Tamil fields are transliterated product names. A native speaker should check them.
+- **Disease descriptions.** `description_translations` in `diseases.json` (shown on the results page under "What it looks like") were translated without a native speaker. They need the same check.
 
 ## Prevention tips
 
