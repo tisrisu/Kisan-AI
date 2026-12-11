@@ -252,7 +252,8 @@ Each phase ends in something that runs and can be checked. Do not start a phase 
 Goal: agree on the scope, and get the repo into a clean state.
 
 - [x] **Owner**: go through 1.2 and mark each suggestion accept, reject or change. (Crops, datasets and the training machine are already decided above.)
-- [ ] **Owner**: email the John Innes Centre for the full wheat set. Find the KVK or SAU reviewer.
+- [x] **Owner**: email the John Innes Centre for the full wheat set. Done December 2026; waiting for a reply.
+- [ ] **Owner**: find the KVK or SAU reviewer. Not available for now; medication entries stay `verified: false` until then.
 - [x] **Owner**: set up a Python venv on the laptop with the CUDA build of torch.
 - [x] **Dev**: untrack the files listed under repo hygiene (`git rm --cached ...`).
 - [x] **Dev**: tidy `.gitignore` and the README so it describes what really runs. Remove the empty adapter README and the stray adapter from the repo (the weights file stays on disk, ignored).
@@ -343,7 +344,8 @@ Goal: every screen shows real data or a clear error.
 - [x] **Dev**: build history from the API, using the anonymous device id. Show real dashboard numbers or remove the dashboard.
 - [x] **Dev**: show the low-confidence message, the medication disclaimer and the KVK referral.
 - [x] **Dev**: fix lint errors. Check that every new string has HI/TE/TA entries.
-- [ ] **Owner**: get the translations checked by native speakers. Click through the app on a phone.
+- [x] **Owner**: get the translations checked by native speakers. Owner accepted the current text for now (December 2026); recheck before the field trial.
+- [ ] **Owner**: click through the app on a phone.
 
 **Done when** a full diagnose, results, feedback and history round trip works in the browser against the real API.
 
@@ -386,6 +388,6 @@ Goal: real users, real feedback.
 
 ## Still open
 
-1. Who is the KVK or SAU reviewer? This blocks launch, not the build.
-2. Did the full wheat dataset request come through? This decides whether wheat ships at the same quality as rice and potato.
+1. Who is the KVK or SAU reviewer? Not available for now. This blocks public launch, not the build or a demo. The field trial is also deferred.
+2. Did the full wheat dataset request come through? Requested December 2026, no reply yet. This decides whether wheat ships at the same quality as rice and potato.
 3. Symptom text matching (1.2, item 3). Worth trying once verified feedback with symptom text exists, so it can be measured. Meanwhile the result page shows the disease description ("What it looks like") in all four languages, so the farmer can compare it with the plant. The Hindi, Telugu and Tamil descriptions need a native-speaker check.
