@@ -8,8 +8,7 @@ Work in progress. It runs end to end on a local machine, but it is not ready for
 
 - The model has only been tested on images from public datasets, not on photos from Indian farms. See `docs/results/README.md`.
 - The treatment advice is drafted from the NIPHM IPM packages and still needs sign-off from a plant pathologist (`data/knowledge_base/REVIEW.md`).
-- The trained weights (`models/base/best_model.pth`) are not in the repo.
-- It runs in Docker on one machine, but it has not been deployed to a server yet.
+- It is meant to run on your own machine (or a home or office network) as a private demo. It is not put on a public server on purpose; the reasons are in `docs/LATER_PLANS.md`.
 
 The plan, by phase, is in `docs/PLAN.md`.
 
@@ -68,7 +67,7 @@ pip install -r backend/requirements.txt
 pip install -r ml/requirements.txt
 ```
 
-Put the trained checkpoint at `models/base/best_model.pth` (see Training), then start the two servers in separate terminals:
+The trained model (`models/base/best_model.pth`, 16 MB) is in the repo, so there is nothing to download. Start the two servers in separate terminals:
 
 ```
 cd backend && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -91,7 +90,7 @@ On Windows, set `PYTHONIOENCODING=utf-8` before printing knowledge base text in 
 
 ## Running it with Docker
 
-Runs the API, the web app and a Postgres database. You still need the checkpoint at `models/base/best_model.pth`; it is mounted into the API container, not built into the image.
+The simplest way after a fresh clone; it needs only Docker. Runs the API, the web app and a Postgres database. The model in `models/base/` is mounted into the API container.
 
 ```
 cp .env.example .env              # then set a real POSTGRES_PASSWORD
@@ -104,33 +103,21 @@ The web app is on http://localhost:3000 and the API on http://localhost:8000. Th
 docker compose exec backend python review.py list
 ```
 
-### Putting it on a server
-
-Any Linux machine with Docker works. The stack uses about 400 MB of RAM when idle, and the images take about 2.5 GB of disk.
-
-1. Clone the repo and copy `models/base/best_model.pth` to the server at the same path.
-2. `cp .env.example .env`, set a strong `POSTGRES_PASSWORD`, and set `NEXT_PUBLIC_API_URL=/api/v1`.
-3. `docker compose up -d --build`.
-4. Put a reverse proxy in front that serves HTTPS and sends `/api/` to port 8000 and everything else to port 3000. With [Caddy](https://caddyserver.com), which fetches the certificate itself, the whole `Caddyfile` is:
-
-   ```
-   kisanai.example.com {
-       handle /api/* {
-           reverse_proxy localhost:8000
-       }
-       handle {
-           reverse_proxy localhost:3000
-       }
-   }
-   ```
-
-5. Block ports 3000 and 8000 in the firewall so only the proxy is reachable from outside.
-
-To update, `git pull` and run `docker compose up -d --build` again; migrations run when the API starts. Back up the database with:
+The stack uses about 400 MB of RAM when idle, and the images take about 2.5 GB of disk. To update, `git pull` and run `docker compose up -d --build` again; migrations run when the API starts. Back up the database with:
 
 ```
 docker compose exec postgres pg_dump -U kisanai kisanai > backup.sql
 ```
+
+### Showing it to testers
+
+Testers on the same Wi-Fi open `http://<your PC's address>:3000`. To keep others on that network out, set `DEMO_PASSWORD` in `.env` (or `backend/.env` when running without Docker) and restart the API. The web app then asks for the password once per browser, and the API refuses calls without it. Leave it empty to keep the app open.
+
+The password travels as plain text on the local network, since there is no HTTPS. Use a throwaway one, not a password you use anywhere else.
+
+## Stored data
+
+Each check keeps the photo, the answer and any feedback. The API deletes checks older than one year once a day (`RETENTION_DAYS`, default 365), photo files included. The About page and the check form tell farmers this. Accounts and their profile stay until deleted by hand.
 
 ## Tests and checks
 

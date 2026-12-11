@@ -4,14 +4,14 @@ Goal: put KisanAI online without paying anything. This file lists the free optio
 
 ## Decision (December 2026): private demo first, no public launch yet
 
-KisanAI will run as a private hosted demo: one of the options below, an unlisted link, and a login or shared password, shown to the reviewer, KVK contacts and other people we choose. It will not be opened to farmers in general yet, for these reasons:
+Updated December 2026: for now KisanAI runs only on our own machines. Anyone who clones the repo can run it with `docker compose up --build` (see the README). For a demo on a home or office network, set `DEMO_PASSWORD` so only invited testers can use it. The hosting options below stay here for later. It will not be put online for farmers in general yet, for these reasons:
 
 1. **The medicine doses are not reviewed.** No KVK or SAU expert has checked them. A wrong dose shown to a farmer can damage a crop or harm the person spraying. The results page now warns that the doses are unreviewed, but a warning is not a substitute for the review.
 2. **Accuracy in real fields is unknown.** The 98% figures come from test photos taken out of the same datasets the model was trained on. Photos taken in a field (mixed light, several leaves, soil and hands in the frame) will score lower, and nobody has measured how much lower. That needs the field trial.
-3. **No consent or data retention policy.** Once strangers upload photos and phone numbers, the DPDP Act 2023 applies. The app has no consent text and no rule for how long photos and records are kept.
+3. **Consent is only a short note.** Once strangers upload photos and phone numbers, the DPDP Act 2023 applies. The app now deletes checks after one year and says so on the check form and the About page, but the consent text has not been checked by anyone who knows the law.
 4. **Wheat is weaker than rice and potato.** It is trained on about 1,000 images. The full John Innes set has been requested and has not arrived.
 
-Public launch waits for: reviewer sign-off on doses, a small field trial with a real accuracy number, and consent and retention text.
+Public launch waits for: reviewer sign-off on doses, a small field trial with a real accuracy number, and a checked consent text.
 
 ## What the app needs to run
 
@@ -19,7 +19,7 @@ Public launch waits for: reviewer sign-off on doses, a small field trial with a 
 - About 2.5 GB of disk for the Docker images, plus space for uploaded photos.
 - A Postgres database (SQLite also works for a single machine).
 - HTTPS, so phones can upload photos and the page can later be installed as an app.
-- The model file `models/base/best_model.pth`, which is not in the repo.
+- The model file `models/base/best_model.pth`, which is in the repo.
 
 ## Option A (recommended): Oracle Cloud Always Free
 
@@ -33,7 +33,31 @@ One free ARM virtual machine runs the whole `docker compose` stack: API, web app
   - Popular regions (Mumbai, Hyderabad) are sometimes "out of capacity" for A1 machines. Retry later or pick the other Indian region.
   - The machine is ARM (aarch64). The backend Dockerfile installs CPU-only torch; check that the build works on ARM before relying on it.
 - **Domain:** use a free subdomain from DuckDNS (for example `kisanai.duckdns.org`) and point it at the machine's IP. Caddy then gets an HTTPS certificate for it with no further setup.
-- **Steps:** create the account, create an Ubuntu A1 machine, open ports 80 and 443 in the Oracle security list *and* on the machine, then follow "Putting it on a server" in the README.
+- **Steps:** create the account, create an Ubuntu A1 machine, open ports 80 and 443 in the Oracle security list *and* on the machine, then follow "Putting it on a server" below.
+
+### Putting it on a server
+
+Any Linux machine with Docker works.
+
+1. Clone the repo.
+2. `cp .env.example .env`, set a strong `POSTGRES_PASSWORD`, and set `NEXT_PUBLIC_API_URL=/api/v1`.
+3. `docker compose up -d --build`.
+4. Put a reverse proxy in front that serves HTTPS and sends `/api/` to port 8000 and everything else to port 3000. With [Caddy](https://caddyserver.com), which fetches the certificate itself, the whole `Caddyfile` is:
+
+   ```
+   kisanai.example.com {
+       handle /api/* {
+           reverse_proxy localhost:8000
+       }
+       handle {
+           reverse_proxy localhost:3000
+       }
+   }
+   ```
+
+5. Block ports 3000 and 8000 in the firewall so only the proxy is reachable from outside.
+
+Behind a proxy every request reaches the API from the proxy's address, so the per-address check limit needs uvicorn's `--proxy-headers` before this is used.
 
 ## Option B: split across free services
 
@@ -68,7 +92,7 @@ Run `docker compose up` on your own computer and expose it with Cloudflare Tunne
 1. Pick an option above. Option A is the default.
 2. Create the free accounts (Oracle, DuckDNS).
 3. Create the machine and install Docker and Caddy.
-4. Clone the repo and copy the model file onto the server.
+4. Clone the repo (the model comes with it).
 5. Set `.env` as above.
 6. `docker compose up -d --build`.
 7. Set up the Caddyfile for the DuckDNS domain.
