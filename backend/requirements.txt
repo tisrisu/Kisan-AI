@@ -16,6 +16,7 @@ python-multipart==0.0.9
 sqlalchemy[asyncio]==2.0.35
 aiosqlite==0.20.0           # SQLite async driver (local dev)
 asyncpg==0.30.0             # PostgreSQL async driver (production)
+alembic==1.20.1             # schema migrations (backend/migrations/)
 
 # ── Settings ────────────────────────────────────
 pydantic-settings==2.5.0

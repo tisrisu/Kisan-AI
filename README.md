@@ -79,6 +79,14 @@ Open http://localhost:3000. API docs are at http://localhost:8000/docs. To try i
 
 The database (`backend/kisanai.db`) is created and filled from `data/knowledge_base/` on first start. Edits to the JSON files only show up after deleting the database.
 
+The schema is managed with Alembic (`backend/migrations/`), and the API applies pending migrations on startup. After changing `backend/app/models/models.py`, write a migration from `backend/`:
+
+```
+alembic revision --autogenerate -m "add field X"
+```
+
+Read the generated file before committing it; autogenerate misses some changes, such as renamed columns.
+
 On Windows, set `PYTHONIOENCODING=utf-8` before printing knowledge base text in a console, or the Indic scripts fail to print.
 
 ## Running it with Docker

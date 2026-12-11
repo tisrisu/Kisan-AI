@@ -1,12 +1,14 @@
 """
 KisanAI — Database Connection and Session Management
-Configured for SQLite (local dev) with async support.
+SQLite for local dev, Postgres in Docker. The schema is managed by Alembic (backend/migrations/).
 """
 
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
-from app.config import settings
+from app.config import BACKEND_DIR, settings
 
 # SQLite needs connect_args for async
 connect_args = {}
@@ -41,8 +43,8 @@ async def get_db() -> AsyncSession:
 
 
 def _add_missing_columns(conn):
-    """create_all does not add new columns to a table that already exists.
-    Add any nullable column the models have and the database lacks."""
+    """Bring a database made before migrations existed up to the baseline:
+    add any nullable column the models have and the database lacks."""
     inspector = inspect(conn)
     for table in Base.metadata.sorted_tables:
         if not inspector.has_table(table.name):
@@ -54,8 +56,18 @@ def _add_missing_columns(conn):
                 conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {col_type}'))
 
 
+def _migrate(conn):
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.attributes["connection"] = conn
+    inspector = inspect(conn)
+    if inspector.has_table("diseases") and not inspector.has_table("alembic_version"):
+        # Made by the old create_all setup: top it up and mark it as the baseline.
+        _add_missing_columns(conn)
+        command.stamp(cfg, "0001")
+    command.upgrade(cfg, "head")
+
+
 async def init_db():
-    """Create all tables, and add columns added to the models since."""
+    """Apply any database migrations that have not run yet."""
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(_add_missing_columns)
+        await conn.run_sync(_migrate)
