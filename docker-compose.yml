@@ -3,8 +3,8 @@
 #   cp .env.example .env     # then set a real POSTGRES_PASSWORD
 #   docker compose up --build
 #
-# The model is read from ./models/base/best_model.pth on the host. Without it
-# the app runs, but /diagnose returns 503.
+# The model is read from ./models/base/best_model.pth, which is in the repo.
+# Without it the app runs, but /diagnose returns 503.
 
 services:
   backend:
@@ -13,6 +13,7 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     ports:
       - "8000:8000"
     volumes:

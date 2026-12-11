@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     DIAGNOSES_PER_HOUR: int = 30  # per client address
     MAX_REQUEST_SIZE: int = 11 * 1024 * 1024  # photo plus form fields
 
+    # Shared password for a demo copy. Empty means the app is open to anyone who can reach it.
+    DEMO_PASSWORD: str = ""
+
+    # Photos and check records older than this are deleted once a day.
+    RETENTION_DAYS: int = 365
+
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
     # Also allow pages opened from another device on the home or office network (10.x, 172.16-31.x, 192.168.x).

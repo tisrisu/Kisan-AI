@@ -2,6 +2,8 @@
 KisanAI - FastAPI application entry point
 """
 
+import asyncio
+import hmac
 import logging
 import sys
 from pathlib import Path
@@ -20,6 +22,7 @@ from app.config import settings
 from app.db.database import init_db
 from app.db.seed import seed_knowledge_base
 from app.services.ml_service import ModelUnavailable, get_ml_service
+from app.services.retention import run_daily
 from app.api.routes import auth, diagnosis, feedback, history
 
 logging.basicConfig(
@@ -42,7 +45,9 @@ async def lifespan(app: FastAPI):
     except ModelUnavailable as e:
         logger.warning(f"Diagnosis disabled: {e}")
 
+    cleanup = asyncio.create_task(run_daily())
     yield
+    cleanup.cancel()
     logger.info(f"Shutting down {settings.APP_NAME}")
 
 
@@ -66,7 +71,16 @@ async def refuse_large_bodies(request: Request, call_next):
     return await call_next(request)
 
 
-# CORS
+@app.middleware("http")
+async def demo_lock(request: Request, call_next):
+    """With DEMO_PASSWORD set, API calls need it in the X-Demo-Key header."""
+    if (settings.DEMO_PASSWORD and request.url.path.startswith(settings.API_PREFIX)
+            and not hmac.compare_digest(request.headers.get("x-demo-key", ""), settings.DEMO_PASSWORD)):
+        return JSONResponse(status_code=401, content={"detail": "demo_locked"})
+    return await call_next(request)
+
+
+# CORS (added last, so it also wraps the error answers above)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -81,6 +95,12 @@ app.include_router(diagnosis.router, prefix=settings.API_PREFIX, tags=["Diagnosi
 app.include_router(feedback.router, prefix=settings.API_PREFIX, tags=["Feedback"])
 app.include_router(history.router, prefix=settings.API_PREFIX, tags=["History & Data"])
 app.include_router(auth.router, prefix=settings.API_PREFIX, tags=["Accounts"])
+
+
+@app.get(f"{settings.API_PREFIX}/demo-check")
+async def demo_check():
+    """Answers 200 once the demo password is right (or when none is set)."""
+    return {"ok": True}
 
 
 @app.get("/")
