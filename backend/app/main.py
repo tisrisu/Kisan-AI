@@ -45,9 +45,12 @@ async def lifespan(app: FastAPI):
     except ModelUnavailable as e:
         logger.warning(f"Diagnosis disabled: {e}")
 
-    cleanup = asyncio.create_task(run_daily())
+    cleanup = asyncio.create_task(run_daily()) if settings.RETENTION_DAYS > 0 else None
     yield
-    cleanup.cancel()
+    if cleanup:
+        cleanup.cancel()
+        # Let a pass that is mid-query finish unwinding before the database closes.
+        await asyncio.gather(cleanup, return_exceptions=True)
     logger.info(f"Shutting down {settings.APP_NAME}")
 
 

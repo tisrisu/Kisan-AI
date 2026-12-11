@@ -12,6 +12,8 @@ _tmp = Path(tempfile.mkdtemp(prefix="kisanai-test-"))
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{(_tmp / 'test.db').as_posix()}"
 os.environ["MODEL_DIR"] = str(_tmp / "models")
 os.environ["UPLOAD_DIR"] = str(_tmp / "uploads")
+# The daily cleanup is tested by calling it directly; a background run per test app only adds noise.
+os.environ["RETENTION_DAYS"] = "0"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

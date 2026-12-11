@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     # Shared password for a demo copy. Empty means the app is open to anyone who can reach it.
     DEMO_PASSWORD: str = ""
 
-    # Photos and check records older than this are deleted once a day.
+    # Photos and check records older than this are deleted once a day. 0 turns the cleanup off.
     RETENTION_DAYS: int = 365
 
     # CORS
