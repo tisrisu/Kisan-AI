@@ -26,6 +26,8 @@ class ApiClient {
     const config = { ...options, headers: { ...options.headers } };
     const token = getToken();
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    const demoKey = getDemoKey();
+    if (demoKey) config.headers["X-Demo-Key"] = demoKey;
     // FormData sets its own Content-Type with the boundary.
     // Only JSON bodies get the header: a GET without it needs no CORS preflight.
     if (options.body && !(options.body instanceof FormData)) {
@@ -41,6 +43,11 @@ class ApiClient {
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       const detail = typeof error.detail === "string" ? error.detail : `Request failed (${response.status}).`;
+      // The demo password changed while this page was open: ask for it again.
+      if (detail === "demo_locked" && endpoint !== "/demo-check") {
+        setDemoKey(null);
+        window.location.reload();
+      }
       throw new ApiError(detail, response.status);
     }
     return response.json();
@@ -98,6 +105,10 @@ class ApiClient {
   getDiseases() {
     return this.request("/diseases");
   }
+
+  demoCheck() {
+    return this.request("/demo-check");
+  }
 }
 
 const api = new ApiClient();
@@ -111,6 +122,16 @@ export function getToken() {
 export function setToken(token) {
   if (token) localStorage.setItem("kisanai_token", token);
   else localStorage.removeItem("kisanai_token");
+}
+
+/** Shared demo password, asked for by DemoGate when the server has one set. */
+export function getDemoKey() {
+  return typeof window !== "undefined" ? localStorage.getItem("kisanai_demo_key") : null;
+}
+
+export function setDemoKey(key) {
+  if (key) localStorage.setItem("kisanai_demo_key", key);
+  else localStorage.removeItem("kisanai_demo_key");
 }
 
 /** Anonymous id kept in this browser so history can be listed without an account. */

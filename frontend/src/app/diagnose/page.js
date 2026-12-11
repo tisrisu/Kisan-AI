@@ -342,6 +342,7 @@ export default function DiagnosePage() {
             {t(!image ? "need_photo" : "need_crop")}
           </p>
         )}
+        <p className="muted small" style={{ marginTop: 8 }}>{t("consent_note")}</p>
       </form>
     </div>
   );

@@ -1,6 +1,7 @@
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import DemoGate from "./components/DemoGate";
 import { LanguageProvider } from "@/lib/LanguageProvider";
 
 export const metadata = {
@@ -21,7 +22,7 @@ export default function RootLayout({ children }) {
       <body>
         <LanguageProvider>
           <Navbar />
-          <main>{children}</main>
+          <main><DemoGate>{children}</DemoGate></main>
           <Footer />
         </LanguageProvider>
       </body>
