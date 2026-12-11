@@ -173,6 +173,11 @@ export default function ResultsPage() {
                 ))}
               </tbody>
             </table>
+            {meds.some((med) => !med.verified) && (
+              <p className="small" style={{ marginTop: 12 }}>
+                <strong>{t("med_unreviewed")}</strong>
+              </p>
+            )}
             <p className="small muted" style={{ marginTop: 12 }}>
               {t("med_disclaimer")}
             </p>

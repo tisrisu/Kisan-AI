@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     KNOWLEDGE_BASE_DIR: str = str(REPO_ROOT / "data" / "knowledge_base")
     MAX_IMAGE_SIZE: int = 10 * 1024 * 1024  # 10MB
 
+    # Abuse limits for a hosted copy. A check runs the model, so it is the costly call.
+    DIAGNOSES_PER_HOUR: int = 30  # per client address
+    MAX_REQUEST_SIZE: int = 11 * 1024 * 1024  # photo plus form fields
+
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
     # Also allow pages opened from another device on the home or office network (10.x, 172.16-31.x, 192.168.x).

@@ -42,6 +42,8 @@ class MedicationItem(BaseModel):
     application: Optional[str] = None
     frequency: Optional[str] = None
     translations: Optional[dict] = {}
+    # False until an agriculture expert has checked the dose.
+    verified: bool = False
 
 
 class PrecautionItem(BaseModel):

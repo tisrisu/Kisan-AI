@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.routes import diagnosis  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.ml_service import MLService, get_ml_service  # noqa: E402
@@ -56,6 +57,7 @@ def client():
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+    diagnosis._recent_checks.clear()
 
 
 @pytest.fixture

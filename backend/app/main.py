@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 # The backend imports the ml package from the repo root.
 project_root = str(Path(__file__).resolve().parent.parent.parent)
@@ -55,6 +56,15 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+@app.middleware("http")
+async def refuse_large_bodies(request: Request, call_next):
+    """Turn away oversized uploads before they are read into a temp file."""
+    size = request.headers.get("content-length")
+    if size and size.isdigit() and int(size) > settings.MAX_REQUEST_SIZE:
+        return JSONResponse(status_code=413, content={"detail": "Upload too large. Maximum size is 10MB."})
+    return await call_next(request)
+
 
 # CORS
 app.add_middleware(

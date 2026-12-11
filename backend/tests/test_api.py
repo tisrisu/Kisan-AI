@@ -2,6 +2,8 @@ import re
 
 from conftest import StubEngine, uploads
 
+from app.config import settings
+
 API = "/api/v1"
 
 
@@ -47,6 +49,22 @@ def test_diagnose_saves_and_can_be_fetched(client, use_engine, leaf_jpeg):
     assert again["disease_name"] == "Rice Blast"
     assert again["severity"]["level"] == "Moderate"
     assert [m["id"] for m in again["medications"]] == [m["id"] for m in body["medications"]]
+    # No dose has been reviewed yet, so the page must show the warning.
+    assert not any(m["verified"] for m in body["medications"])
+
+
+def test_too_many_checks_from_one_address(client, use_engine, leaf_jpeg, monkeypatch):
+    use_engine(StubEngine(0, "Rice Blast"))
+    monkeypatch.setattr(settings, "DIAGNOSES_PER_HOUR", 2)
+    assert post_diagnose(client, leaf_jpeg).status_code == 200
+    assert post_diagnose(client, leaf_jpeg).status_code == 200
+    assert post_diagnose(client, leaf_jpeg).status_code == 429
+
+
+def test_oversized_upload_is_refused(client, use_engine):
+    use_engine(StubEngine(0, "Rice Blast"))
+    big = b"x" * (settings.MAX_REQUEST_SIZE + 1)
+    assert post_diagnose(client, big).status_code == 413
 
 
 def test_healthy_leaf_gets_no_treatment(client, use_engine, leaf_jpeg):

@@ -8,10 +8,12 @@ GET  /diagnoses/{id}    fetch a saved diagnosis
 import io
 import logging
 import os
+import time
 import uuid
+from collections import defaultdict, deque
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +33,22 @@ IMAGE_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png"}
 # Embedding table sizes in ml/models/fusion_model.py
 NUM_DISTRICTS = 100
 NUM_CROPS = 50
+
+
+# shortcut: kept in process memory, so it resets on restart and is not shared between
+# workers; move it to Redis if the API ever runs more than one worker.
+_recent_checks: dict = defaultdict(deque)
+
+
+def limit_checks(request: Request):
+    """Allow DIAGNOSES_PER_HOUR checks per client address in any rolling hour, else 429."""
+    now = time.monotonic()
+    hits = _recent_checks[request.client.host if request.client else "unknown"]
+    while hits and now - hits[0] > 3600:
+        hits.popleft()
+    if len(hits) >= settings.DIAGNOSES_PER_HOUR:
+        raise HTTPException(status_code=429, detail="Too many checks from this connection. Try again in an hour.")
+    hits.append(now)
 
 
 def _check_image(image_bytes: bytes) -> str:
@@ -69,6 +87,7 @@ def _build_response(submission: Submission, diagnosis: Diagnosis, severity: Opti
                 application=m.get("application"),
                 frequency=m.get("frequency"),
                 translations=m.get("translations", {}),
+                verified=bool(m.get("verified")),
             )
             for m in ml.get_medications(disease_id)
         ],
@@ -81,7 +100,7 @@ def _build_response(submission: Submission, diagnosis: Diagnosis, severity: Opti
     )
 
 
-@router.post("/diagnose", response_model=DiagnoseResponse)
+@router.post("/diagnose", response_model=DiagnoseResponse, dependencies=[Depends(limit_checks)])
 async def diagnose(
     image: UploadFile = File(..., description="Leaf photo (JPG/PNG, max 10MB)"),
     crop_variety_id: int = Form(default=0, description="Crop variety ID"),

@@ -62,6 +62,7 @@ const translations = {
 
     err_offline: "Cannot reach the server. Check your internet connection and try again.",
     err_model_down: "Checking is not available right now. Please try again later.",
+    err_too_many: "Too many checks from this phone. Please try again in an hour.",
     err_generic: "Something went wrong. Please try again.",
     err_not_found: "This check was not found.",
     err_bad_photo: "This photo could not be opened. Try a different one.",
@@ -79,6 +80,7 @@ const translations = {
     med_dose: "Dose",
     med_how: "How to use",
     med_disclaimer: "Follow the product label. Check with your agriculture officer before spraying.",
+    med_unreviewed: "These doses have not been checked by an agriculture expert yet. Confirm with your KVK or agriculture officer before you buy or spray.",
     no_treatment: "No treatment is needed.",
     prevention: "Stop it coming back",
     precautions: "Take care",
@@ -210,6 +212,7 @@ const translations = {
 
     err_offline: "सर्वर से संपर्क नहीं हो पा रहा। इंटरनेट देखें और फिर कोशिश करें।",
     err_model_down: "अभी जाँच उपलब्ध नहीं है। थोड़ी देर बाद कोशिश करें।",
+    err_too_many: "इस फ़ोन से बहुत ज़्यादा जाँचें हो गईं। एक घंटे बाद कोशिश करें।",
     err_generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
     err_not_found: "यह जाँच नहीं मिली।",
     err_bad_photo: "यह फोटो खुल नहीं पाई। दूसरी फोटो आज़माएँ।",
@@ -227,6 +230,7 @@ const translations = {
     med_dose: "मात्रा",
     med_how: "कैसे डालें",
     med_disclaimer: "पैकेट पर लिखे निर्देश मानें। छिड़काव से पहले कृषि अधिकारी से पूछें।",
+    med_unreviewed: "इन मात्राओं की जाँच अभी किसी कृषि विशेषज्ञ ने नहीं की है। दवा खरीदने या छिड़कने से पहले अपने KVK या कृषि अधिकारी से पुष्टि करें।",
     no_treatment: "किसी इलाज की ज़रूरत नहीं है।",
     prevention: "दोबारा होने से रोकें",
     precautions: "सावधानी",
@@ -358,6 +362,7 @@ const translations = {
 
     err_offline: "సర్వర్‌ను చేరుకోలేకపోతున్నాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
     err_model_down: "ప్రస్తుతం పరీక్ష అందుబాటులో లేదు. కొంతసేపటి తర్వాత ప్రయత్నించండి.",
+    err_too_many: "ఈ ఫోన్ నుండి చాలా ఎక్కువ పరీక్షలు అయ్యాయి. ఒక గంట తర్వాత ప్రయత్నించండి.",
     err_generic: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
     err_not_found: "ఈ పరీక్ష కనబడలేదు.",
     err_bad_photo: "ఈ ఫోటో తెరవలేకపోయాం. వేరే ఫోటో ప్రయత్నించండి.",
@@ -375,6 +380,7 @@ const translations = {
     med_dose: "మోతాదు",
     med_how: "ఎలా వాడాలి",
     med_disclaimer: "ప్యాకెట్ మీద ఉన్న సూచనలు పాటించండి. పిచికారీకి ముందు వ్యవసాయ అధికారిని అడగండి.",
+    med_unreviewed: "ఈ మోతాదులను ఇంకా వ్యవసాయ నిపుణులు తనిఖీ చేయలేదు. మందు కొనే లేదా పిచికారీ చేసే ముందు మీ KVK లేదా వ్యవసాయ అధికారితో నిర్ధారించుకోండి.",
     no_treatment: "చికిత్స అవసరం లేదు.",
     prevention: "మళ్ళీ రాకుండా",
     precautions: "జాగ్రత్తలు",
@@ -506,6 +512,7 @@ const translations = {
 
     err_offline: "சர்வரை அடைய முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
     err_model_down: "இப்போது சோதனை கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
+    err_too_many: "இந்த போனில் இருந்து அதிகமான சோதனைகள் ஆகிவிட்டன. ஒரு மணி நேரம் கழித்து முயற்சிக்கவும்.",
     err_generic: "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.",
     err_not_found: "இந்தச் சோதனை கிடைக்கவில்லை.",
     err_bad_photo: "இந்தப் புகைப்படத்தைத் திறக்க முடியவில்லை. வேறு ஒன்றை முயற்சிக்கவும்.",
@@ -523,6 +530,7 @@ const translations = {
     med_dose: "அளவு",
     med_how: "பயன்படுத்தும் முறை",
     med_disclaimer: "பாக்கெட்டில் உள்ள வழிமுறைகளைப் பின்பற்றுங்கள். தெளிப்பதற்கு முன் வேளாண் அலுவலரிடம் கேளுங்கள்.",
+    med_unreviewed: "இந்த அளவுகளை வேளாண் நிபுணர் இன்னும் சரிபார்க்கவில்லை. மருந்து வாங்கும் அல்லது தெளிக்கும் முன் உங்கள் KVK அல்லது வேளாண் அலுவலரிடம் உறுதிசெய்யுங்கள்.",
     no_treatment: "சிகிச்சை தேவையில்லை.",
     prevention: "மீண்டும் வராமல் தடுக்க",
     precautions: "கவனிக்க வேண்டியவை",
