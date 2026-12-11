@@ -1,6 +1,8 @@
 # KisanAI: review and plan
 
-Written December 2026 after a full read of the repo. Part 1 is the review of the idea and the code. Part 2 is the phased plan to get from here to a working app. Nothing in Part 1 has been acted on yet.
+Written December 2026 after a full read of the repo. Part 1 is the review of the idea and the code. Part 2 is the phased plan to get from here to a working app.
+
+**Status (December 2026): v1 is complete as a local app.** Phases 0 to 5 are done on the Dev side, and a fresh clone runs with `docker compose up --build`. What is left is Owner work (field accuracy, a phone click-through, reviewing feedback, the reviewer sign-off) and Phase 6, the field trial. Part 1 below describes the code as it was before the rebuild.
 
 Owners in Part 2:
 
@@ -313,7 +315,7 @@ Notes on what was built:
 
 - Dataset folders go in `data/raw/<name>/`, using the names in `ml/datasets.json`. Field photos go in `data/field/<class slug>/`, with slugs from `ml/classes.py`.
 - `prepare_data` stops and lists any folder it cannot map to a class. Add an alias or a skip entry to `ml/datasets.json` and rerun. The IARI wheat set's "control" folder is mapped to wheat healthy: the dataset description says control leaves are the healthy plants grown alongside the rust plots, and its "diseased" folder is leaf (brown) rust.
-- The model is EfficientNet-B0 at 224px, image only. The fusion model's training code moved to `ml/fusion_train.py`; `ml/finetune.py` imports from there.
+- The model is EfficientNet-B0 at 224px, image only. The fusion model's training code moved to `ml/fusion_train.py`. The old full fine-tune script and its Celery task were removed in Phase 5; `ml/retrain.py` replaces them.
 - The new model has no severity output. The API now returns `severity: null` and the UI hides the meter. Severity can come back once there is labelled data for it.
 - Data actually used: potato comes from three of the Hugging Face parquet shards of the Tanzania set (about 1.3 GB, roughly 9,800 images) instead of the 7.2 GB Zenodo download; same images and licence. The John Innes wheat photos come in one flat folder with the label in the file name, so they were sorted into class folders by name before `prepare_data`. Mendeley files sit behind a browser check and have to be downloaded by hand.
 - After dropping 863 exact duplicates, the split is 8,530 train / 1,840 val / 1,838 test images over the 12 classes. Wheat is the smallest crop (about 1,650 images).

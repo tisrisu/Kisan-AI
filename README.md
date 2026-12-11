@@ -4,7 +4,7 @@ Crop disease checks for farmers in India. A farmer picks a crop, district and se
 
 ## Status
 
-Work in progress. It runs end to end on a local machine, but it is not ready for farmers yet:
+v1 is complete as a local app. It runs end to end on your own machine, but it is not ready for farmers yet:
 
 - The model has only been tested on images from public datasets, not on photos from Indian farms. See `docs/results/README.md`.
 - The treatment advice is drafted from the NIPHM IPM packages and still needs sign-off from a plant pathologist (`data/knowledge_base/REVIEW.md`).
@@ -117,7 +117,7 @@ The password travels as plain text on the local network, since there is no HTTPS
 
 ## Stored data
 
-Each check keeps the photo, the answer and any feedback. The API deletes checks older than one year once a day (`RETENTION_DAYS`, default 365), photo files included. The About page and the check form tell farmers this. Accounts and their profile stay until deleted by hand.
+Each check keeps the photo, the answer and any feedback. The API deletes checks older than one year once a day (`RETENTION_DAYS`, default 365; 0 turns this off), photo files included. The About page and the check form tell farmers this. Accounts and their profile stay until deleted by hand.
 
 ## Tests and checks
 
