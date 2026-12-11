@@ -3,7 +3,6 @@ Training for the multi-modal fusion model (image + symptom text + context).
 
 Not used in v1, which trains the image-only classifier in ml/train.py.
 Kept for later, once there is paired photo and symptom text data.
-ml/finetune.py still imports from here.
 
 Handles:
 - Data loading with augmentation

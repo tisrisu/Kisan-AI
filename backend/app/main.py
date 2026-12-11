@@ -57,8 +57,7 @@ async def lifespan(app: FastAPI):
 # Create FastAPI app
 app = FastAPI(
     title=settings.APP_NAME,
-    description="AI-powered crop disease diagnosis for Indian farmers. "
-                "Multi-modal fusion (Image + Text + Context) with per-district fine-tuning.",
+    description="Crop disease checks from a leaf photo for rice, wheat and potato.",
     version=settings.APP_VERSION,
     lifespan=lifespan,
     docs_url="/docs",

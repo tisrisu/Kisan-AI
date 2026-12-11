@@ -23,9 +23,6 @@ class Settings(BaseSettings):
     # Database — SQLite for local dev (no Docker needed)
     DATABASE_URL: str = f"sqlite+aiosqlite:///{(BACKEND_DIR / 'kisanai.db').as_posix()}"
 
-    # Redis, for the fine-tuning task queue (not used yet)
-    REDIS_URL: str = "redis://localhost:6379/0"
-
     # Local file storage (replaces MinIO for local dev)
     UPLOAD_DIR: str = str(REPO_ROOT / "data" / "uploads")
 
