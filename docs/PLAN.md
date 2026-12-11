@@ -393,5 +393,5 @@ Goal: real users, real feedback.
 ## Still open
 
 1. Who is the KVK or SAU reviewer? Not available for now. This blocks public launch, not the build or a demo. The field trial is also deferred.
-2. Did the full wheat dataset request come through? Requested December 2026, no reply yet. This decides whether wheat ships at the same quality as rice and potato.
+2. Full wheat dataset: the reply came in December 2026. The full set (over 19,000 labelled photos, mostly Septoria, no licence conditions per the author; paper doi:10.1111/ppa.13684) is on the EBI BioImage Archive under "Septoria". Parked for v2. Using it means downloading it, mapping its labels in `ml/datasets.json`, and deciding whether Septoria becomes a new wheat class (new knowledge base entry, treatments, translations and a retrain) or only its rust and healthy photos are added. Confirm the licence on the archive page before training on it.
 3. Symptom text matching (1.2, item 3). Worth trying once verified feedback with symptom text exists, so it can be measured. Meanwhile the result page shows the disease description ("What it looks like") in all four languages, so the farmer can compare it with the plant. The Hindi, Telugu and Tamil descriptions need a native-speaker check.

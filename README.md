@@ -155,6 +155,7 @@ Training on a 6 GB laptop GPU takes about an hour. Copy the eval files to `docs/
 | GET, PUT | `/api/v1/me` | Profile |
 | GET | `/api/v1/me/summary` | Check counts for the account page |
 | GET | `/api/v1/health` | Whether the model is loaded |
+| GET | `/api/v1/demo-check` | Whether the demo password (if set) was sent right |
 
 ## Data sources
 
