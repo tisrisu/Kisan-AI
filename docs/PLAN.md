@@ -109,6 +109,12 @@ So the honest starting point is a good-looking prototype with no working core. T
 
 These are suggestions. Please mark each one accept, reject or change, and Part 2 will be adjusted to match.
 
+Owner's answers (December 2026): all accepted, with these notes.
+
+- 3: accepted for v1. Owner idea for later: compare the farmer's symptom text with stored disease descriptions and raise confidence when they agree. Parked until there are verified photos with symptom text to test it on (see Still open).
+- 4: smaller backbone accepted (EfficientNet-B0 at 224px, already built).
+- 5: the owner cannot collect field photos for now. Use any openly licensed field photos that can be found; until then the threshold rests on the held-out split.
+
 **1. Make the disease list fit data that exists.**
 The 38 classes in `diseases.json` are a mix: five rice diseases, cotton, wheat, groundnut and chili diseases, plus some PlantVillage tomato, potato and corn classes. PlantVillage, the obvious public dataset, has no rice, cotton, wheat, chili or groundnut images. The model can only learn classes it has images for.
 Suggestion: for v1, pick 3 to 4 crops that have usable public images. Tomato, potato and corn come from PlantVillage. Rice comes from the public rice leaf disease sets. Cut the class list down to those crops. Add more crops only when there is data for them.
@@ -245,7 +251,7 @@ Each phase ends in something that runs and can be checked. Do not start a phase 
 
 Goal: agree on the scope, and get the repo into a clean state.
 
-- [ ] **Owner**: go through 1.2 and mark each suggestion accept, reject or change. (Crops, datasets and the training machine are already decided above.)
+- [x] **Owner**: go through 1.2 and mark each suggestion accept, reject or change. (Crops, datasets and the training machine are already decided above.)
 - [ ] **Owner**: email the John Innes Centre for the full wheat set. Find the KVK or SAU reviewer.
 - [x] **Owner**: set up a Python venv on the laptop with the CUDA build of torch.
 - [x] **Dev**: untrack the files listed under repo hygiene (`git rm --cached ...`).
@@ -382,3 +388,4 @@ Goal: real users, real feedback.
 
 1. Who is the KVK or SAU reviewer? This blocks launch, not the build.
 2. Did the full wheat dataset request come through? This decides whether wheat ships at the same quality as rice and potato.
+3. Symptom text matching (1.2, item 3). Worth trying once verified feedback with symptom text exists, so it can be measured. Until then the result page could show the disease description so the farmer can compare it with the plant.
