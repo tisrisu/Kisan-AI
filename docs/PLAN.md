@@ -366,7 +366,7 @@ Goal: anyone can run it with one command, and it can go on a server.
 
 - [x] **Dev**: write the backend and frontend Dockerfiles. Trim the compose file to what v1 uses (backend, frontend, Postgres). Fix the volume layout. Done: the backend image is built from the repo root with CPU-only torch, and the model folder is mounted read-only. A diagnosis, feedback, history and `review.py list` were checked against Postgres.
 - [x] **Dev**: add Alembic migrations, and replace `create_all` outside tests. Done: `backend/migrations/`, with `0001` as the baseline. Startup runs `upgrade head`. A database made by the old `create_all` code gets its missing columns added and is stamped `0001`; this was checked on SQLite and Postgres.
-- [x] **Dev**: write a CI workflow that runs lint, pytest and the frontend build. Done as `.github/workflows/ci.yml`. It also checks that the migrations match the models. It has not run on GitHub yet; it first runs after a push.
+- [x] **Dev**: write a CI workflow that runs lint, pytest and the frontend build. Done as `.github/workflows/ci.yml`. It also checks that the migrations match the models. It runs on every push and is green on GitHub.
 - [ ] **Owner**: choose hosting. Set the secrets and set up the GitHub repo/CI.
 - [x] **Dev**: write a short deploy section in the README. Done: "Putting it on a server" covers a Caddy reverse proxy, the firewall, updates and backups. The frontend now takes `NEXT_PUBLIC_API_URL` as a build arg, so the page and the API can share one HTTPS domain. Not yet tried on a real server.
 - [ ] **Owner**: deploy.
@@ -388,4 +388,4 @@ Goal: real users, real feedback.
 
 1. Who is the KVK or SAU reviewer? This blocks launch, not the build.
 2. Did the full wheat dataset request come through? This decides whether wheat ships at the same quality as rice and potato.
-3. Symptom text matching (1.2, item 3). Worth trying once verified feedback with symptom text exists, so it can be measured. Until then the result page could show the disease description so the farmer can compare it with the plant.
+3. Symptom text matching (1.2, item 3). Worth trying once verified feedback with symptom text exists, so it can be measured. Meanwhile the result page shows the disease description ("What it looks like") in all four languages, so the farmer can compare it with the plant. The Hindi, Telugu and Tamil descriptions need a native-speaker check.
